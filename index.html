@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>International Airport Simulator</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#101820;
+    color:white;
+    min-height:100vh;
+}
+
+header{
+    background:#071522;
+    padding:18px;
+    border-bottom:2px solid #c9a45c;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.logo{
+    font-size:19px;
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+.logo span{
+    color:#d8b76a;
+}
+
+.header-info{
+    color:#c4d0dc;
+    font-size:12px;
+}
+
+.airport{
+    padding:15px;
+    max-width:1200px;
+    margin:auto;
+}
+
+.topbar{
+    background:#172735;
+    padding:15px;
+    border-radius:12px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:15px;
+}
+
+.stat{
+    font-size:12px;
+    color:#9baebe;
+}
+
+.stat b{
+    display:block;
+    color:white;
+    font-size:19px;
+    margin-top:5px;
+}
+
+.scene{
+    background:linear-gradient(180deg,#233d50,#142b3b);
+    border-radius:16px;
+    min-height:240px;
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+    border:1px solid #405768;
+    margin-bottom:15px;
+}
+
+.scene-title{
+    color:#d6b66f;
+    font-size:12px;
+    letter-spacing:2px;
+}
+
+.counter{
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+    height:90px;
+    background:linear-gradient(#a88b65,#624b34);
+    border-top:8px solid #c2a274;
+}
+
+.passenger{
+    position:absolute;
+    bottom:88px;
+    left:50%;
+    transform:translateX(-50%);
+    text-align:center;
+    z-index:2;
+}
+
+.person{
+    font-size:75px;
+    line-height:1;
+}
+
+.passenger-name{
+    background:#071522;
+    padding:7px 12px;
+    border-radius:7px;
+    font-size:12px;
+    margin-top:5px;
+}
+
+.luggage{
+    position:absolute;
+    bottom:22px;
+    right:10%;
+    font-size:48px;
+    z-index:3;
+}
+
+.scale{
+    position:absolute;
+    bottom:18px;
+    left:10%;
+    background:#17212a;
+    border:3px solid #778b98;
+    border-radius:8px;
+    width:115px;
+    height:53px;
+    text-align:center;
+    padding:5px;
+    z-index:3;
+}
+
+.scale small{
+    color:#8df0b2;
+    font-size:9px;
+}
+
+.scale strong{
+    display:block;
+    color:#8df0b2;
+    font-size:19px;
+}
+
+.panels{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.panel{
+    background:#192b39;
+    border:1px solid #344d60;
+    border-radius:13px;
+    padding:16px;
+    min-width:0;
+}
+
+.panel h2{
+    color:#e0bd73;
+    font-size:15px;
+    margin-bottom:15px;
+    border-bottom:1px solid #3d5263;
+    padding-bottom:10px;
+}
+
+.screen{
+    background:#071522;
+    border:1px solid #40596b;
+    border-radius:8px;
+    padding:13px;
+    min-height:140px;
+    font-size:12px;
+    line-height:1.8;
+}
+
+.screen-title{
+    color:#72d6b0;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    border-bottom:1px solid #263a49;
+    padding:5px 0;
+}
+
+.row span:first-child{
+    color:#9eb0bd;
+}
+
+.row span:last-child{
+    text-align:right;
+}
+
+button{
+    border:none;
+    border-radius:7px;
+    padding:12px;
+    background:#c7a35e;
+    color:#101820;
+    font-weight:bold;
+    cursor:pointer;
+    width:100%;
+    margin-top:10px;
+    font-size:13px;
+}
+
+button:active{
+    transform:scale(.98);
+}
+
+button:disabled{
+    background:#475663;
+    color:#9baab4;
+    cursor:not-allowed;
+}
+
+.secondary{
+    background:#314c60;
+    color:white;
+}
+
+.green{
+    background:#237b59;
+    color:white;
+}
+
+.red{
+    background:#9c4242;
+    color:white;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    margin-top:9px;
+    background:#0c1b27;
+    color:white;
+    border:1px solid #526778;
+    border-radius:7px;
+    font-size:14px;
+}
+
+label{
+    font-size:12px;
+    color:#aebdca;
+    display:block;
+    margin-top:12px;
+}
+
+.weight-display{
+    text-align:center;
+    padding:20px;
+    background:#06131b;
+    border:2px solid #3b8068;
+    border-radius:10px;
+    margin-bottom:12px;
+}
+
+.weight-display strong{
+    color:#70edaa;
+    font-size:35px;
+}
+
+.weight-display small{
+    display:block;
+    color:#8fa9a1;
+}
+
+.message{
+    background:#102a32;
+    color:#8be5b2;
+    padding:12px;
+    border-radius:7px;
+    font-size:12px;
+    margin-top:12px;
+    line-height:1.7;
+    display:none;
+}
+
+.seats{
+    display:grid;
+    grid-template-columns:repeat(6,1fr);
+    gap:7px;
+    margin-top:12px;
+}
+
+.seat{
+    background:#28475b;
+    color:white;
+    padding:10px 2px;
+    border-radius:5px;
+    text-align:center;
+    font-size:11px;
+    cursor:pointer;
+}
+
+.seat.selected{
+    background:#c7a35e;
+    color:#071522;
+}
+
+.seat.taken{
+    background:#8a4141;
+    cursor:not-allowed;
+}
+
+.actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    color:#738895;
+    font-size:11px;
+}
+
+@media(max-width:650px){
+    .panels{
+        grid-template-columns:1fr;
+    }
+    .scene{
+        min-height:220px;
+    }
+    .passenger{
+        left:53%;
+    }
+    .luggage{
+        right:4%;
+        font-size:37px;
+    }
+    .scale{
+        left:3%;
+        width:95px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">INTERNATIONAL <span>AIRPORT</span></div>
+    <div class="header-info">GROUND OPERATIONS • CHECK-IN SYSTEM</div>
+</header>
+
+<div class="airport">
+
+<div class="topbar">
+    <div class="stat">COUNTER<b>C12</b></div>
+    <div class="stat">FLIGHT<b id="flightTop">EK 203</b></div>
+    <div class="stat">PASSENGERS SERVED<b id="served">0</b></div>
+    <div class="stat">YOUR SCORE<b id="score">0</b></div>
+</div>
+
+<div class="scene">
+
+    <div class="scene-title">CHECK-IN AREA • TERMINAL 3</div>
+
+    <div class="passenger">
+        <div class="person" id="person">🧍🏻</div>
+        <div class="passenger-name" id="passengerName">Waiting passenger</div>
+    </div>
+
+    <div class="luggage" id="bag">🧳</div>
+
+    <div class="scale">
+        <small>ELECTRONIC SCALE</small>
+        <strong id="sceneWeight">0.0 KG</strong>
+    </div>
+
+    <div class="counter"></div>
+</div>
+
+<div class="panels">
+
+<!-- BOOKING -->
+
+<div class="panel">
+
+<h2>🖥️ CHECK-IN TERMINAL</h2>
+
+<div class="screen">
+
+<div class="screen-title" id="systemStatus">
+SYSTEM READY
+</div>
+
+<div class="row">
+<span>Passenger</span>
+<span id="name">---</span>
+</div>
+
+<div class="row">
+<span>Passport</span>
+<span id="passport">---</span>
+</div>
+
+<div class="row">
+<span>Airline</span>
+<span id="airline">---</span>
+</div>
+
+<div class="row">
+<span>Destination</span>
+<span id="destination">---</span>
+</div>
+
+<div class="row">
+<span>Flight</span>
+<span id="flight">---</span>
+</div>
+
+<div class="row">
+<span>Class</span>
+<span id="travelClass">---</span>
+</div>
+
+<div class="row">
+<span>Allowance</span>
+<span id="allowance">---</span>
+</div>
+
+</div>
+
+<button onclick="scanPassport()">🛂 SCAN PASSPORT</button>
+
+</div>
+
+<!-- BAGGAGE -->
+
+<div class="panel">
+
+<h2>⚖️ BAGGAGE WEIGHING</h2>
+
+<div class="weight-display">
+<strong id="weight">0.0</strong>
+<small>KILOGRAMS</small>
+</div>
+
+<label>Adjust baggage weight</label>
+
+<input type="range" id="weightSlider"
+min="1" max="50" step="0.5" value="20"
+oninput="updateWeight()">
+
+<div class="row">
+<span>Allowed weight</span>
+<b id="allowed">30 KG</b>
+</div>
+
+<div class="row">
+<span>Excess weight</span>
+<b id="excess">0 KG</b>
+</div>
+
+<div class="row">
+<span>Extra charge</span>
+<b id="charge">AED 0</b>
+</div>
+
+<button onclick="checkBaggage()">CHECK BAGGAGE</button>
+
+<div class="message" id="baggageMessage"></div>
+
+</div>
+
+<!-- SEATS -->
+
+<div class="panel">
+
+<h2>💺 SEAT SELECTION</h2>
+
+<div class="screen">
+<div class="screen-title">AIRCRAFT SEAT MAP</div>
+<div>Choose an available seat.</div>
+</div>
+
+<div class="seats" id="seatMap"></div>
+
+<div class="row" style="margin-top:12px">
+<span>Selected seat</span>
+<b id="selectedSeat">None</b>
+</div>
+
+<button onclick="confirmSeat()">CONFIRM SEAT</button>
+
+</div>
+
+<!-- BOARDING -->
+
+<div class="panel">
+
+<h2>🎫 BOARDING DOCUMENTS</h2>
+
+<div class="screen" id="boardingScreen">
+
+<div class="screen-title">DOCUMENT PRINTER</div>
+
+<div>Waiting for check-in completion...</div>
+
+</div>
+
+<div class="actions">
+<button onclick="printBoardingPass()">BOARDING PASS</button>
+<button class="secondary" onclick="printBagTag()">BAGGAGE TAG</button>
+</div>
+
+<button class="green" onclick="nextPassenger()">NEXT PASSENGER →</button>
+
+<div class="message" id="finalMessage"></div>
+
+</div>
+
+</div>
+</div>
+
+<footer>
+INTERNATIONAL AIRPORT SIMULATOR • VERSION 1.0
+</footer>
+
+<script>
+
+const passengers = [
+
+{
+name:"Ahmed Al Mansoori",
+passport:"UAE784512",
+airline:"Emirates",
+flight:"EK203",
+destination:"London Heathrow",
+class:"Economy",
+allowance:30,
+weight:27.5,
+person:"🧔🏻"
+},
+
+{
+name:"Mohammed Al Nuaimi",
+passport:"UAE992314",
+airline:"Etihad Airways",
+flight:"EY011",
+destination:"New York",
+class:"Business",
+allowance:40,
+weight:43,
+person:"👨🏻"
+},
+
+{
+name:"Omar Hassan",
+passport:"EGY332198",
+airline:"Qatar Airways",
+flight:"QR100",
+destination:"Doha",
+class:"Economy",
+allowance:25,
+weight:29,
+person:"👨🏽"
+},
+
+{
+name:"James Wilson",
+passport:"GBR881245",
+airline:"British Airways",
+flight:"BA106",
+destination:"London",
+class:"First",
+allowance:50,
+weight:44,
+person:"👨🏼"
+},
+
+{
+name:"Ali Al Mazrouei",
+passport:"UAE661237",
+airline:"Air Arabia",
+flight:"G9123",
+destination:"Cairo",
+class:"Economy",
+allowance:20,
+weight:24,
+person:"👳🏻"
+},
+
+{
+name:"David Müller",
+passport:"DEU557812",
+airline:"Lufthansa",
+flight:"LH630",
+destination:"Frankfurt",
+class:"Economy",
+allowance:23,
+weight:21.5,
+person:"👨🏻"
+}
+
+];
+
+let index=0;
+let current=null;
+let scanned=false;
+let baggageChecked=false;
+let seatConfirmed=false;
+let boardingPrinted=false;
+let tagPrinted=false;
+let selectedSeat=null;
+let served=0;
+let score=0;
+let occupiedSeats=[];
+
+function loadPassenger(){
+
+current=passengers[index%passengers.length];
+
+scanned=false;
+baggageChecked=false;
+seatConfirmed=false;
+boardingPrinted=false;
+tagPrinted=false;
+selectedSeat=null;
+
+document.getElementById("name").textContent="---";
+document.getElementById("passport").textContent="---";
+document.getElementById("airline").textContent="---";
+document.getElementById("destination").textContent="---";
+document.getElementById("flight").textContent="---";
+document.getElementById("travelClass").textContent="---";
+document.getElementById("allowance").textContent="---";
+
+document.getElementById("passengerName").textContent=current.name;
+document.getElementById("person").textContent=current.person;
+document.getElementById("flightTop").textContent=current.flight;
+
+document.getElementById("weightSlider").value=current.weight;
+updateWeight();
+
+document.getElementById("systemStatus").textContent="SYSTEM READY";
+
+document.getElementById("baggageMessage").style.display="none";
+document.getElementById("finalMessage").style.display="none";
+
+document.getElementById("boardingScreen").innerHTML=
+'<div class="screen-title">DOCUMENT PRINTER</div>Waiting for check-in completion...';
+
+document.getElementById("selectedSeat").textContent="None";
+
+createSeats();
+
+}
+
+function scanPassport(){
+
+if(scanned){
+alert("Passport already scanned!");
+return;
+}
+
+scanned=true;
+
+document.getElementById("systemStatus").textContent="BOOKING FOUND ✓";
+
+document.getElementById("name").textContent=current.name;
+document.getElementById("passport").textContent=current.passport;
+document.getElementById("airline").textContent=current.airline;
+document.getElementById("destination").textContent=current.destination;
+document.getElementById("flight").textContent=current.flight;
+document.getElementById("travelClass").textContent=current.class;
+document.getElementById("allowance").textContent=current.allowance+" KG";
+
+document.getElementById("allowed").textContent=current.allowance+" KG";
+
+alert("Passport successfully scanned!\nBooking found.");
+
+}
+
+function updateWeight(){
+
+let w=Number(document.getElementById("weightSlider").value);
+
+document.getElementById("weight").textContent=w.toFixed(1);
+document.getElementById("sceneWeight").textContent=w.toFixed(1)+" KG";
+
+if(current){
+
+let excess=Math.max(0,w-current.allowance);
+let charge=excess*40;
+
+document.getElementById("excess").textContent=excess.toFixed(1)+" KG";
+document.getElementById("charge").textContent="AED "+charge.toFixed(0);
+
+}
+
+baggageChecked=false;
+
+}
+
+function checkBaggage(){
+
+if(!scanned){
+alert("Scan the passenger passport first!");
+return;
+}
+
+let w=Number(document.getElementById("weightSlider").value);
+let excess=Math.max(0,w-current.allowance);
+let charge=excess*40;
+
+let msg=document.getElementById("baggageMessage");
+
+msg.style.display="block";
+
+if(excess>0){
+
+msg.innerHTML=
+"⚠️ EXCESS BAGGAGE<br>"+
+"Extra weight: "+excess.toFixed(1)+" KG<br>"+
+"Additional payment: AED "+charge.toFixed(0)+"<br>"+
+"Passenger must pay excess baggage charges.";
+
+}else{
+
+msg.innerHTML=
+"✓ BAGGAGE ACCEPTED<br>"+
+"Weight is within the permitted allowance.";
+
+}
+
+baggageChecked=true;
+
+}
+
+function createSeats(){
+
+let map=document.getElementById("seatMap");
+map.innerHTML="";
+
+for(let row=1;row<=5;row++){
+
+for(let col=0;col<6;col++){
+
+let letter=["A","B","C","D","E","F"][col];
+let seat=row+letter;
+
+let div=document.createElement("div");
+
+div.className="seat";
+div.textContent=seat;
+
+if(occupiedSeats.includes(seat)){
+div.classList.add("taken");
+}else{
+
+div.onclick=function(){
+
+if(!scanned){
+alert("Scan passport first!");
+return;
+}
+
+if(occupiedSeats.includes(seat))return;
+
+document.querySelectorAll(".seat").forEach(s=>{
+s.classList.remove("selected");
+});
+
+div.classList.add("selected");
+
+selectedSeat=seat;
+
+document.getElementById("selectedSeat").textContent=seat;
+
+};
+
+}
+
+map.appendChild(div);
+
+}
+
+}
+
+}
+
+function confirmSeat(){
+
+if(!scanned){
+alert("Scan passport first!");
+return;
+}
+
+if(!selectedSeat){
+alert("Please select a seat.");
+return;
+}
+
+seatConfirmed=true;
+
+alert("Seat "+selectedSeat+" selected successfully.");
+
+}
+
+function canComplete(){
+
+if(!scanned){
+alert("Please scan passport.");
+return false;
+}
+
+if(!baggageChecked){
+alert("Please check baggage.");
+return false;
+}
+
+if(!seatConfirmed){
+alert("Please confirm passenger seat.");
+return false;
+}
+
+let excess=Math.max(0,
+Number(document.getElementById("weightSlider").value)-current.allowance);
+
+if(excess>0){
+
+let payment=confirm(
+"Excess baggage fee: AED "+(excess*40)+
+"\nConfirm passenger payment?"
+);
+
+if(!payment)return false;
+
+}
+
+return true;
+
+}
+
+function printBoardingPass(){
+
+if(!canComplete())return;
+
+boardingPrinted=true;
+
+let seat=selectedSeat;
+
+document.getElementById("boardingScreen").innerHTML=`
+
+<div style="background:white;color:#101820;padding:12px;border-radius:5px">
+
+<div style="font-size:16px;font-weight:bold">
+${current.airline.toUpperCase()}
+</div>
+
+<hr style="margin:8px 0">
+
+<div style="font-size:11px">BOARDING PASS</div>
+
+<div style="margin-top:12px;font-size:14px;font-weight:bold">
+${current.name}
+</div>
+
+<div style="margin-top:10px;font-size:12px">
+FLIGHT: ${current.flight}<br>
+DESTINATION: ${current.destination}<br>
+CLASS: ${current.class}<br>
+SEAT: ${seat}<br>
+GATE: ${Math.floor(Math.random()*30)+1}
+</div>
+
+<div style="font-size:20px;letter-spacing:3px;text-align:center;margin-top:15px">
+▥ ▥ ▥ ▥ ▥ ▥ ▥
+</div>
+
+<div style="text-align:center;font-size:10px">
+BOARDING DOCUMENT
+</div>
+
+</div>
+`;
+
+if(!occupiedSeats.includes(seat)){
+occupiedSeats.push(seat);
+}
+
+score+=100;
+
+document.getElementById("score").textContent=score;
+
+alert("Boarding Pass successfully printed!");
+
+}
+
+function printBagTag(){
+
+if(!boardingPrinted){
+alert("Print Boarding Pass first!");
+return;
+}
+
+tagPrinted=true;
+
+let w=Number(document.getElementById("weightSlider").value);
+
+let screen=document.getElementById("boardingScreen");
+
+screen.innerHTML+=`
+
+<div style="background:white;color:#111;padding:12px;margin-top:12px;border-radius:5px">
+
+<b>BAGGAGE TAG</b>
+
+<hr style="margin:8px 0">
+
+PASSENGER: ${current.name}<br>
+FLIGHT: ${current.flight}<br>
+DESTINATION: ${current.destination}<br>
+WEIGHT: ${w.toFixed(1)} KG<br>
+
+<div style="font-size:22px;text-align:center;letter-spacing:4px;margin:12px">
+▥ ▥ ▥ ▥ ▥ ▥
+</div>
+
+<div style="text-align:center;font-size:10px">
+${current.flight}-${current.passport}
+</div>
+
+</div>
+`;
+
+served++;
+
+document.getElementById("served").textContent=served;
+
+document.getElementById("finalMessage").style.display="block";
+
+document.getElementById("finalMessage").innerHTML=
+"✓ CHECK-IN COMPLETED<br>"+
+"Passenger: "+current.name+"<br>"+
+"Flight: "+current.flight+"<br>"+
+"Seat: "+selectedSeat+"<br>"+
+"Baggage tag printed successfully.";
+
+}
+
+function nextPassenger(){
+
+if(!tagPrinted){
+alert("Complete check-in and print baggage tag first!");
+return;
+}
+
+index++;
+
+loadPassenger();
+
+alert("Next passenger is waiting at counter C12.");
+
+}
+
+loadPassenger();
+
+</script>
+
+</body>
+</html>
