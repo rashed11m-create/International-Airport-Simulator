@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>International Airport Simulator 3D</title>
+<title>محاكي كاونتر المطار 3D</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden}
 #game,#look{position:fixed;inset:0}
 #look{z-index:2;touch-action:none}
-#hud{position:fixed;top:0;left:0;right:0;padding:12px;background:#071522eF;display:flex;justify-content:space-between;z-index:5;font-size:12px}
+#hud{position:fixed;top:0;left:0;right:0;padding:12px;background:#071522ee;display:flex;justify-content:space-between;z-index:5;font-size:12px}
 #title{color:#e5c477;font-weight:bold;font-size:15px}
 #message{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#071522ee;border:1px solid #c9a45c;padding:12px;border-radius:10px;z-index:5;text-align:center;font-size:13px;width:90%}
 #weight{position:fixed;top:115px;right:10px;background:#071522ee;border:2px solid #54d99a;padding:9px;border-radius:10px;z-index:4;text-align:center}
@@ -24,35 +24,28 @@ button:active{transform:scale(.96)}
 </style>
 </head>
 <body>
-
 <div id="game"></div>
 <div id="look"></div>
-
 <div id="hud">
  <div id="title">✈️ محاكي كاونتر المطار 3D</div>
  <div>C12 | <span id="flight">EK203</span></div>
 </div>
-
 <div id="message">مرحباً بك في المطار.</div>
-
 <div id="weight">
  الميزان الإلكتروني
  <strong id="kg">0.0</strong>
  <small>KG</small>
 </div>
-
 <div id="booking">
- <h3>✈ BOOKING DETAILS</h3>
- Passenger: <span id="bname">---</span><br>
- Airline: <span id="bairline">---</span><br>
- Flight: <span id="bflight">---</span><br>
- Destination: <span id="bdest">---</span><br>
- Baggage: <span id="bweight">---</span><br>
- Status: <span id="bstatus">Waiting</span>
+ <h3>✈ بيانات الحجز</h3>
+ المسافر: <span id="bname">---</span><br>
+ الشركة: <span id="bairline">---</span><br>
+ الرحلة: <span id="bflight">---</span><br>
+ الوجهة: <span id="bdest">---</span><br>
+ الأمتعة: <span id="bweight">---</span><br>
+ الحالة: <span id="bstatus">بانتظار الفحص</span>
 </div>
-
 <div id="help">اسحب الشاشة لتحريك النظر 👆</div>
-
 <div id="controls">
  <button onclick="talk()">💬 تحدث</button>
  <button onclick="requestPassport()">🛂 اطلب الجواز</button>
@@ -63,36 +56,30 @@ button:active{transform:scale(.96)}
  <button onclick="tag()">🏷️ ملصق الحقيبة</button>
  <button onclick="next()">المسافر التالي ←</button>
 </div>
-
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
-
 <script type="module">
 import * as THREE from "three";
-
+/* إعداد المشهد */
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bb7c9);
 scene.fog=new THREE.Fog(0x9bb7c9,17,38);
-
 const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);
 camera.position.set(0,1.65,5);
-
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 renderer.shadowMap.enabled=true;
 document.getElementById("game").appendChild(renderer.domElement);
-
 scene.add(new THREE.HemisphereLight(0xffffff,0x59616b,2));
-
 const light=new THREE.DirectionalLight(0xffffff,2.5);
 light.position.set(-4,9,6);
 light.castShadow=true;
 scene.add(light);
-
-function mat(c,r=.8){return new THREE.MeshStandardMaterial({color:c,roughness:r})}
-
+function mat(c,r=.8){
+ return new THREE.MeshStandardMaterial({color:c,roughness:r});
+}
 function box(x,y,z,w,h,d,c){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
  m.position.set(x,y,z);
@@ -101,34 +88,27 @@ function box(x,y,z,w,h,d,c){
  scene.add(m);
  return m;
 }
-
-// صالة المطار
+/* صالة المطار */
 box(0,-.15,0,30,.3,30,0x858c91);
 box(0,3,-8,24,6,.3,0xd8e0e4);
-
 for(let x=-9;x<=9;x+=3){
  box(x,2.4,-7.78,2.4,2.6,.08,0x70a9c4);
  box(x,2.4,-7.7,.06,2.7,.08,0xffffff);
 }
-
 box(0,6,0,24,.2,18,0xe8e9e8);
-
 for(let x=-10;x<=10;x+=5){
  box(x,2.8,-6,.18,5.5,.18,0xffffff);
 }
-
-// الكاونتر
+/* الكاونتر */
 box(0,.8,.2,5,.3,1.2,0x755239);
 box(0,.98,.2,5.1,.12,1.3,0x292d31);
 box(-2.35,.5,.2,.15,1,.9,0x4d3528);
 box(2.35,.5,.2,.15,1,.9,0x4d3528);
-
-// الميزان
+/* الميزان */
 box(-1.3,1.12,-.05,1.3,.12,.9,0x343a40);
 box(-1.3,1.2,-.05,.9,.06,.65,0x727b83);
 box(-1.3,1.35,.45,.65,.3,.08,0x10191d);
-
-// الحقيبة
+/* الحقيبة */
 const bag=new THREE.Group();
 const bagBody=new THREE.Mesh(new THREE.BoxGeometry(.75,.65,.4),mat(0x252f42));
 bag.add(bagBody);
@@ -137,15 +117,13 @@ handle.position.y=.46;
 bag.add(handle);
 bag.position.set(-1.3,1.58,-.05);
 scene.add(bag);
-
-// الكمبيوتر
+/* الكمبيوتر */
 box(1.25,1.45,-.05,1.2,.85,.12,0x111820);
 box(1.25,1.45,.025,1.05,.67,.02,0x276b79);
 box(1.25,1.02,-.05,.12,.45,.12,0x555b60);
 box(1.25,.98,.1,.65,.06,.45,0x33383d);
 box(1.2,1.08,.5,.9,.07,.35,0x171b20);
-
-// سير الحقائب
+/* سير الأمتعة */
 box(3,.65,-.3,2,.25,1.2,0x292f34);
 for(let x=2.2;x<3.9;x+=.3){
  const r=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.95,16),mat(0x888888));
@@ -153,34 +131,26 @@ for(let x=2.2;x<3.9;x+=.3){
  r.position.set(x,.81,-.3);
  scene.add(r);
 }
-
-// لوحة المطار
+/* لوحة المطار */
 box(0,4.3,-7.4,5,.8,.15,0x102d3c);
 box(-6,1.2,-3,3,.3,1,0x76573c);
 box(-6,2,-3,.08,1.4,.08,0x76573c);
-
-// المسافر
+/* المسافر */
 const passenger=new THREE.Group();
 scene.add(passenger);
-
 const skin=mat(0xd6a27d);
 const clothes=mat(0x263d65);
 const pants=mat(0x222831);
-
 const torso=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,1,32),clothes);
 torso.position.y=1.15;
 passenger.add(torso);
-
 const head=new THREE.Mesh(new THREE.SphereGeometry(.23,32,24),skin);
 head.position.y=1.9;
 passenger.add(head);
-
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.235,24,16,0,Math.PI*2,0,Math.PI/2),mat(0x30241d));
 hair.position.y=2.02;
 passenger.add(hair);
-
 const arms=[],legs=[];
-
 for(const x of [-.38,.38]){
  const p=new THREE.Group();
  p.position.set(x,1.55,0);
@@ -190,7 +160,6 @@ for(const x of [-.38,.38]){
  passenger.add(p);
  arms.push(p);
 }
-
 for(const x of [-.17,.17]){
  const p=new THREE.Group();
  p.position.set(x,.75,0);
@@ -201,36 +170,45 @@ for(const x of [-.17,.17]){
  shoe.position.set(0,-.7,.08);
  p.add(shoe);
  passenger.add(p);
- legs.push(p);
 }
-
-// جواز السفر
+/* الجواز */
 const passport=new THREE.Group();
-const cover=new THREE.Mesh(new THREE.BoxGeometry(.24,.025,.17),mat(0x183b32));
-passport.add(cover);
+passport.add(new THREE.Mesh(new THREE.BoxGeometry(.24,.025,.17),mat(0x183b32)));
 const page=new THREE.Mesh(new THREE.BoxGeometry(.19,.005,.13),mat(0xe9dfc5));
 page.position.y=.016;
 passport.add(page);
 scene.add(passport);
 passport.visible=false;
-
-// بيانات المسافرين
+/* بيانات المسافرين */
 const people=[
  {name:"Ahmed Al Mansoori",flight:"EK203",destination:"London",weight:27.5,allowed:30,airline:"Emirates"},
  {name:"Mohammed Al Nuaimi",flight:"EY011",destination:"New York",weight:43,allowed:40,airline:"Etihad Airways"},
  {name:"James Wilson",flight:"BA106",destination:"London",weight:22,allowed:23,airline:"British Airways"},
  {name:"Omar Hassan",flight:"QR100",destination:"Doha",weight:29,allowed:25,airline:"Qatar Airways"}
 ];
-
 let index=0,current=people[0];
 let arrived=false,conversation=0,passportReceived=false;
 let scanned=false,weighed=false,seated=false,printed=false,tagged=false;
-let selectedSeat=null,moving=false,passportMoving=false,walkTime=0,arrivalTimer=0;
-
+let selectedSeat=null,moving=false,passportMoving=false,walkTime=0;
+/* نظام الصوت العربي */
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  message(text+" (الصوت غير مدعوم في هذا المتصفح)");
+  return;
+ }
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang="ar-SA";
+ utterance.rate=.9;
+ utterance.pitch=1;
+ const voices=speechSynthesis.getVoices();
+ const arabicVoice=voices.find(v=>v.lang.startsWith("ar"));
+ if(arabicVoice) utterance.voice=arabicVoice;
+ speechSynthesis.speak(utterance);
+}
 function message(t){
  document.getElementById("message").textContent=t;
 }
-
 function booking(){
  document.getElementById("bname").textContent=current.name;
  document.getElementById("bairline").textContent=current.airline;
@@ -239,15 +217,12 @@ function booking(){
  document.getElementById("bweight").textContent=current.weight+" KG";
  document.getElementById("booking").style.display="block";
 }
-
-// تحديث المسافر
+/* تجهيز مسافر جديد */
 function update(){
  current=people[index%people.length];
-
  document.getElementById("flight").textContent=current.flight;
  document.getElementById("kg").textContent="0.0";
  document.getElementById("booking").style.display="none";
-
  arrived=false;
  conversation=0;
  passportReceived=false;
@@ -260,65 +235,66 @@ function update(){
  moving=false;
  passportMoving=false;
  walkTime=0;
- arrivalTimer=0;
-
  passenger.position.set(0,0,-6);
  passport.visible=false;
  bag.position.set(-1.3,1.58,-.05);
-
  arms.forEach(a=>a.rotation.set(0,0,0));
  legs.forEach(l=>l.rotation.set(0,0,0));
-
  message("المسافر "+current.name+" في طريقه إلى الكاونتر.");
 }
-
-// الحوار
+/* التحدث مع المسافر */
 window.talk=function(){
  if(!arrived){
   message("انتظر وصول المسافر.");
   return;
  }
-
  if(conversation===0){
   conversation=1;
-  message("Passenger: Good morning! How are you?");
- }else if(conversation===1){
+  const t="السلام عليكم، صباح الخير. كيف أقدر أساعدك؟";
+  message("الموظف: "+t);
+  speak(t);
+ }
+ else if(conversation===1){
   conversation=2;
-  message("Passenger: I have a booking to "+current.destination+".");
- }else{
-  message("Passenger: How can I help you?");
+  const t="أنا عندي حجز إلى "+current.destination+".";
+  message("المسافر: "+t);
+  speak(t);
+ }
+ else if(conversation===2){
+  conversation=3;
+  const t="أكيد، تفضل. شو تحتاج مني؟";
+  message("المسافر: "+t);
+  speak(t);
+ }
+ else{
+  const t="حياك الله، بنبدأ إجراءات السفر.";
+  message("الموظف: "+t);
+  speak(t);
  }
 };
-
-// طلب الجواز
+/* طلب الجواز */
 window.requestPassport=function(){
  if(!arrived){
   message("المسافر لم يصل إلى الكاونتر بعد.");
   return;
  }
  if(passportReceived){
-  message("تم استلام جواز السفر بالفعل.");
+  message("تم استلام الجواز بالفعل.");
   return;
  }
- if(conversation===0){
-  message("تحدث مع المسافر أولاً.");
-  return;
- }
-
- conversation=3;
+ const t="لو سمحت، ممكن جواز السفر والتذكرة؟";
+ message("الموظف: "+t);
+ speak(t);
  passport.visible=true;
  passport.position.set(0,1.35,-1.95);
  passportMoving=true;
  arms[1].rotation.x=-.9;
  arms[1].rotation.z=-.35;
-
- message("Passenger: Of course. Here is my passport.");
 };
-
-// فحص الجواز
+/* فحص الجواز */
 window.scan=function(){
  if(!passportReceived){
-  message("يجب التحدث مع المسافر واستلام جوازه أولاً.");
+  message("يجب استلام جواز السفر أولاً.");
   return;
  }
  if(scanned){
@@ -327,11 +303,12 @@ window.scan=function(){
  }
  scanned=true;
  booking();
- document.getElementById("bstatus").textContent="Passport verified";
- message("تم التحقق من جواز "+current.name+" بنجاح.");
+ document.getElementById("bstatus").textContent="تم التحقق";
+ const t="تم التحقق من بيانات جواز السفر بنجاح.";
+ message(t);
+ speak(t);
 };
-
-// الوزن
+/* وزن الحقيبة */
 window.weigh=function(){
  if(!scanned){
   message("يجب فحص الجواز أولاً.");
@@ -339,15 +316,16 @@ window.weigh=function(){
  }
  weighed=true;
  document.getElementById("kg").textContent=current.weight.toFixed(1);
-
+ let t;
  if(current.weight>current.allowed){
-  message("وزن زائد! "+current.weight+" KG | المسموح "+current.allowed+" KG");
+  t="عفواً، وزن الحقيبة زائد. الوزن "+current.weight+" كيلو، والمسموح "+current.allowed+" كيلو.";
  }else{
-  message("الوزن مناسب: "+current.weight+" KG");
+  t="وزن الحقيبة مناسب، "+current.weight+" كيلو.";
  }
+ message(t);
+ speak(t);
 };
-
-// المقعد
+/* اختيار المقعد */
 window.seat=function(){
  if(!weighed){
   message("يجب وزن الحقيبة أولاً.");
@@ -355,21 +333,23 @@ window.seat=function(){
  }
  selectedSeat=""+(Math.floor(Math.random()*20)+1)+["A","B","C","D","E","F"][Math.floor(Math.random()*6)];
  seated=true;
- message("تم اختيار المقعد "+selectedSeat+".");
+ const t="تم اختيار المقعد "+selectedSeat+" لك.";
+ message(t);
+ speak(t);
 };
-
-// بطاقة الصعود
+/* بطاقة الصعود */
 window.boarding=function(){
  if(!scanned||!weighed||!seated){
   message("أكمل فحص الجواز والوزن واختيار المقعد أولاً.");
   return;
  }
  printed=true;
- document.getElementById("bstatus").textContent="Boarding pass issued";
- message("Boarding Pass issued! "+current.flight+" | Seat "+selectedSeat);
+ document.getElementById("bstatus").textContent="تم إصدار البطاقة";
+ const t="تم إصدار بطاقة الصعود. رحلتك "+current.flight+" والمقعد "+selectedSeat+". رحلة سعيدة.";
+ message(t);
+ speak(t);
 };
-
-// ملصق الحقيبة
+/* ملصق الحقيبة */
 window.tag=function(){
  if(!printed){
   message("يجب إصدار بطاقة الصعود أولاً.");
@@ -381,10 +361,11 @@ window.tag=function(){
  }
  tagged=true;
  moving=true;
- message("تم طباعة ملصق الحقيبة وإرسالها إلى السير.");
+ const t="تم طباعة ملصق الحقيبة وإرسالها إلى سير الأمتعة.";
+ message(t);
+ speak(t);
 };
-
-// التالي
+/* المسافر التالي */
 window.next=function(){
  if(!tagged){
   message("يجب إكمال إجراءات المسافر أولاً.");
@@ -392,19 +373,18 @@ window.next=function(){
  }
  index++;
  update();
+ const t="شكراً لك، نتمنى لك رحلة سعيدة.";
+ speak(t);
 };
-
-// الكاميرا
+/* التحكم بالكاميرا */
 let yaw=0,pitch=0,dragging=false,px=0,py=0;
 const look=document.getElementById("look");
-
 look.addEventListener("pointerdown",e=>{
  dragging=true;
  px=e.clientX;
  py=e.clientY;
  look.setPointerCapture(e.pointerId);
 });
-
 look.addEventListener("pointermove",e=>{
  if(!dragging)return;
  const dx=e.clientX-px,dy=e.clientY-py;
@@ -414,55 +394,46 @@ look.addEventListener("pointermove",e=>{
  pitch-=dy*.004;
  pitch=Math.max(-.6,Math.min(.6,pitch));
 });
-
 look.addEventListener("pointerup",()=>dragging=false);
 look.addEventListener("pointercancel",()=>dragging=false);
-
-// الحركة
+/* تشغيل اللعبة */
 const clock=new THREE.Clock();
-
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
-
  camera.rotation.order="YXZ";
  camera.rotation.y=yaw;
  camera.rotation.x=pitch;
-
- // مشي المسافر
  if(!arrived){
   passenger.position.z+=dt*1.15;
   walkTime+=dt*8;
-
   legs[0].rotation.x=Math.sin(walkTime)*.45;
   legs[1].rotation.x=-Math.sin(walkTime)*.45;
   arms[0].rotation.x=-Math.sin(walkTime)*.25;
   arms[1].rotation.x=Math.sin(walkTime)*.25;
-
   if(passenger.position.z>=-1.65){
    passenger.position.z=-1.65;
    arrived=true;
    legs.forEach(l=>l.rotation.x=0);
    arms.forEach(a=>a.rotation.x=0);
-   message("Passenger: Good morning! Welcome.");
+   const t="السلام عليكم، صباح الخير.";
+   message("المسافر: "+t);
+   speak(t);
   }
  }
-
- // تسليم الجواز بعد طلبه
  if(passportMoving){
   const target=new THREE.Vector3(0,1.09,-.4);
   passport.position.lerp(target,dt*2.8);
-
   if(passport.position.distanceTo(target)<.025){
    passport.position.copy(target);
    passportMoving=false;
    passportReceived=true;
    arms[1].rotation.set(0,0,0);
-   message("تم استلام الجواز. يمكنك الآن فحص بيانات المسافر.");
+   const t="تفضل، هذا جواز سفري.";
+   message("المسافر: "+t);
+   speak(t);
   }
  }
-
- // سير الحقيبة
  if(moving){
   bag.position.x+=dt*2;
   if(bag.position.x>3.5){
@@ -470,18 +441,14 @@ function animate(){
    bag.position.set(-1.3,1.58,-.05);
   }
  }
-
  renderer.render(scene,camera);
 }
-
 animate();
-
 addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
-
 update();
 </script>
 </body>
