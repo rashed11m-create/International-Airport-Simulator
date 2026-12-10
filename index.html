@@ -1,1168 +1,1249 @@
 <!DOCTYPE html>
+
 <html lang="ar" dir="rtl">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
 <meta name="theme-color" content="#080f1c">
+
 <title>International Airport Simulator 3D</title>
 
 <style>
-* {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-}
 
-html, body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #101d2c;
-    font-family: Arial, sans-serif;
-    color: white;
-}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 
-#game {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background: #182b40;
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101d2c;font-family:Arial,sans-serif;color:white}
 
-#game canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
+#game{position:fixed;inset:0;z-index:0;background:#182b40}
 
-#look {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    touch-action: none;
-    pointer-events: auto;
-}
+#game canvas{display:block;width:100%;height:100%}
 
-#hud {
-    position: fixed;
-    inset: 0;
-    z-index: 5;
-    pointer-events: none;
-}
+#look{position:fixed;inset:0;z-index:2;touch-action:none}
 
-.topbar {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    min-height: 48px;
-    background: rgba(5,12,23,.88);
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 13px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 9px 13px;
-    gap: 8px;
-    font-size: 12px;
-    backdrop-filter: blur(10px);
-}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 
-.logo {
-    font-weight: bold;
-    color: #e8c77a;
-    font-size: 13px;
-}
+.topbar{position:absolute;top:12px;left:12px;right:12px;min-height:48px;background:#050c17e8;border:1px solid #ffffff20;border-radius:13px;display:flex;justify-content:space-between;align-items:center;padding:9px 13px;gap:8px;font-size:12px;backdrop-filter:blur(10px)}
 
-.status {
-    color: #8ee6b2;
-}
+.logo{font-weight:bold;color:#e8c77a;font-size:13px}
 
-#booking {
-    position: absolute;
-    top: 72px;
-    right: 12px;
-    width: min(270px, 65vw);
-    background: rgba(5,12,23,.88);
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 13px;
-    padding: 12px;
-    font-size: 12px;
-    line-height: 1.8;
-    display: none;
-    backdrop-filter: blur(10px);
-}
+.status{color:#8ee6b2}
 
-#booking h3 {
-    margin: 0 0 8px;
-    color: #e8c77a;
-    font-size: 14px;
-}
+#booking{position:absolute;top:72px;right:12px;width:min(270px,65vw);background:#050c17e8;border:1px solid #ffffff20;border-radius:13px;padding:12px;font-size:12px;line-height:1.8;display:none;backdrop-filter:blur(10px)}
 
-.booking-row {
-    display: flex;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    padding: 3px 0;
-    gap: 8px;
-}
+#booking h3{margin:0 0 8px;color:#e8c77a;font-size:14px}
 
-.booking-row span:first-child {
-    color: #a9b8ca;
-}
+.booking-row{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff15;padding:3px 0;gap:8px}
 
-#dialog {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%,-50%);
-    width: min(340px, 86vw);
-    background: rgba(5,12,23,.96);
-    border: 1px solid rgba(232,199,122,.45);
-    border-radius: 18px;
-    padding: 18px;
-    text-align: center;
-    display: none;
-    pointer-events: auto;
-    box-shadow: 0 15px 50px #0008;
-}
+.booking-row span:first-child{color:#a9b8ca}
 
-#dialog h2 {
-    color: #e8c77a;
-    font-size: 19px;
-    margin: 0 0 10px;
-}
+#dialog{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,86vw);background:#050c17f5;border:1px solid #e8c77a70;border-radius:18px;padding:18px;text-align:center;display:none;pointer-events:auto;box-shadow:0 15px 50px #0008}
 
-#dialog p {
-    color: #d5dfeb;
-    line-height: 1.8;
-    font-size: 14px;
-}
+#dialog h2{color:#e8c77a;font-size:19px;margin:0 0 10px}
 
-#dialog button {
-    width: 100%;
-    margin-top: 8px;
-}
+#dialog p{color:#d5dfeb;line-height:1.8;font-size:14px;white-space:pre-line}
 
-.bottom {
-    position: absolute;
-    bottom: 12px;
-    left: 10px;
-    right: 10px;
-    pointer-events: auto;
-    background: rgba(5,12,23,.92);
-    border: 1px solid rgba(255,255,255,.12);
-    border-radius: 17px;
-    padding: 11px;
-    backdrop-filter: blur(10px);
-}
+#dialog button{width:100%;margin-top:8px}
 
-#message {
-    text-align: center;
-    color: #e8c77a;
-    font-size: 12px;
-    min-height: 20px;
-    margin-bottom: 8px;
-}
+.bottom{position:absolute;bottom:12px;left:10px;right:10px;pointer-events:auto;background:#050c17eb;border:1px solid #ffffff20;border-radius:17px;padding:11px;backdrop-filter:blur(10px)}
 
-.buttons {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 7px;
-}
+#message{text-align:center;color:#e8c77a;font-size:12px;min-height:20px;margin-bottom:8px}
 
-button {
-    border: 1px solid rgba(255,255,255,.12);
-    background: #1d3149;
-    color: white;
-    border-radius: 10px;
-    min-height: 43px;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-}
+.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 
-button:active {
-    transform: scale(.97);
-    background: #385475;
-}
+button{border:1px solid #ffffff20;background:#1d3149;color:white;border-radius:10px;min-height:43px;font-size:12px;font-weight:bold;cursor:pointer}
 
-button.primary {
-    background: #a77d35;
-    color: #10151d;
-    border-color: #e8c77a;
-}
+button:active{transform:scale(.97);background:#385475}
 
-button:disabled {
-    opacity: .35;
-}
+button.primary{background:#a77d35;color:#10151d;border-color:#e8c77a}
 
-#startScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    background: linear-gradient(160deg,#071323,#1c3952);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 25px;
-    text-align: center;
-}
+button:disabled{opacity:.35}
 
-.start-card {
-    max-width: 390px;
-    width: 100%;
-}
+#startScreen{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#071323,#1c3952);display:flex;justify-content:center;align-items:center;padding:25px;text-align:center}
 
-.start-card h1 {
-    font-size: 29px;
-    color: #e8c77a;
-    line-height: 1.3;
-}
+.start-card{max-width:390px;width:100%}
 
-.start-card p {
-    color: #c3d0df;
-    font-size: 14px;
-    line-height: 1.8;
-}
+.start-card h1{font-size:29px;color:#e8c77a;line-height:1.3}
 
-.start-card button {
-    width: 100%;
-    height: 53px;
-    margin-top: 15px;
-    font-size: 15px;
-}
+.start-card p{color:#c3d0df;font-size:14px;line-height:1.8}
 
-#crosshair {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.75);
-    transform: translate(-50%,-50%);
-    box-shadow: 0 0 7px #fff;
-}
+.start-card button{width:100%;height:53px;margin-top:15px;font-size:15px}
 
-#toast {
-    position: absolute;
-    top: 44%;
-    left: 50%;
-    transform: translate(-50%,-50%);
-    background: #071323e8;
-    border: 1px solid #e8c77a;
-    border-radius: 12px;
-    padding: 12px 18px;
-    font-size: 13px;
-    display: none;
-    text-align: center;
-}
+#crosshair{position:absolute;top:50%;left:50%;width:7px;height:7px;border-radius:50%;background:#ffffffbf;transform:translate(-50%,-50%);box-shadow:0 0 7px #fff}
 
-@media(max-height:550px) {
-    .bottom {
-        bottom: 5px;
-        padding: 6px;
-    }
-    button {
-        min-height: 35px;
-    }
-}
+#toast{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);background:#071323e8;border:1px solid #e8c77a;border-radius:12px;padding:12px 18px;font-size:13px;display:none;text-align:center}
+
+@media(max-height:550px){.bottom{bottom:5px;padding:6px}button{min-height:35px}}
+
 </style>
+
 </head>
 
 <body>
 
 <div id="game"></div>
+
 <div id="look"></div>
 
 <div id="hud">
 
-    <div class="topbar">
-        <div class="logo">✈ AIRPORT SIMULATOR 3D</div>
-        <div id="clock">08:30</div>
-        <div class="status">● OPEN</div>
-    </div>
+<div class="topbar">
 
-    <div id="booking">
-        <h3>بيانات الحجز</h3>
-        <div class="booking-row"><span>Passenger</span><b id="bName">---</b></div>
-        <div class="booking-row"><span>Flight</span><b id="bFlight">---</b></div>
-        <div class="booking-row"><span>Airline</span><b id="bAirline">---</b></div>
-        <div class="booking-row"><span>Destination</span><b id="bDestination">---</b></div>
-        <div class="booking-row"><span>Seat</span><b id="bSeat">Not selected</b></div>
-        <div class="booking-row"><span>Baggage</span><b id="bBag">---</b></div>
-    </div>
+<div class="logo">✈ AIRPORT SIMULATOR 3D</div>
 
-    <div id="crosshair"></div>
+<div id="clock">08:30</div>
 
-    <div id="dialog">
-        <h2 id="dialogTitle">المسافر</h2>
-        <p id="dialogText"></p>
-        <button class="primary" id="dialogButton" onclick="closeDialog()">متابعة</button>
-    </div>
+<div class="status">● OPEN</div>
 
-    <div id="toast"></div>
+</div>
 
-    <div class="bottom">
-        <div id="message">مرحباً بك في كاونتر تسجيل المسافرين</div>
-        <div class="buttons">
-            <button onclick="talk()">💬 التحدث</button>
-            <button onclick="checkPassport()">🛂 فحص الجواز</button>
-            <button onclick="checkBag()">⚖️ وزن الحقيبة</button>
-            <button onclick="chooseSeat()">💺 اختيار المقعد</button>
-            <button class="primary" onclick="printBoarding()">🎫 بطاقة الصعود</button>
-            <button onclick="nextPassenger()">➡️ المسافر التالي</button>
-        </div>
-    </div>
+<div id="booking">
+
+<h3>بيانات الحجز</h3>
+
+<div class="booking-row"><span>Passenger</span><b id="bName">---</b></div>
+
+<div class="booking-row"><span>Flight</span><b id="bFlight">---</b></div>
+
+<div class="booking-row"><span>Airline</span><b id="bAirline">---</b></div>
+
+<div class="booking-row"><span>Destination</span><b id="bDestination">---</b></div>
+
+<div class="booking-row"><span>Seat</span><b id="bSeat">Not selected</b></div>
+
+<div class="booking-row"><span>Baggage</span><b id="bBag">---</b></div>
+
+</div>
+
+<div id="dialog">
+
+<h2 id="dialogTitle">المسافر</h2>
+
+<p id="dialogText"></p>
+
+<button class="primary" id="dialogButton">متابعة</button>
+
+</div>
+
+<div id="crosshair"></div>
+
+<div id="toast"></div>
+
+<div class="bottom">
+
+<div id="message">مرحباً بك في كاونتر تسجيل المسافرين</div>
+
+<div class="buttons">
+
+<button onclick="talk()">💬 التحدث</button>
+
+<button onclick="checkPassport()">🛂 فحص الجواز</button>
+
+<button onclick="checkBag()">⚖️ وزن الحقيبة</button>
+
+<button onclick="chooseSeat()">💺 اختيار المقعد</button>
+
+<button class="primary" onclick="printBoarding()">🎫 بطاقة الصعود</button>
+
+<button onclick="nextPassenger()">➡️ المسافر التالي</button>
+
+</div>
+
+</div>
+
 </div>
 
 <div id="startScreen">
-    <div class="start-card">
-        <h1>INTERNATIONAL<br>AIRPORT SIMULATOR 3D</h1>
-        <p>
-            مرحباً بك في محاكي موظف تسجيل المسافرين.<br>
-            أنت موظف Check-in في مطار دولي.<br>
-            تعامل مع المسافرين، افحص الجوازات، وزن الحقائب وأصدر بطاقات الصعود.
-        </p>
-        <button class="primary" onclick="startGame()">ابدأ العمل</button>
-        <p>اسحب الشاشة لتحريك المنظور.</p>
-    </div>
+
+<div class="start-card">
+
+<h1>INTERNATIONAL<br>AIRPORT SIMULATOR 3D</h1>
+
+<p>
+
+مرحباً بك في محاكي موظف تسجيل المسافرين.<br>
+
+أنت موظف Check-in في مطار دولي.<br>
+
+تعامل مع المسافرين، افحص الجوازات، وزن الحقائب وأصدر بطاقات الصعود.
+
+</p>
+
+<button class="primary" onclick="startGame()">ابدأ العمل</button>
+
+<p>اسحب الشاشة لتحريك المنظور.</p>
+
+</div>
+
 </div>
 
 <script type="importmap">
+
 {
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-  }
+
+ "imports":{
+
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+
+ }
+
 }
+
 </script>
 
 <script type="module">
 
 import * as THREE from "three";
 
-/* =========================
-   GAME SETUP
-========================= */
+const container=document.getElementById("game");
 
-const container = document.getElementById("game");
+const scene=new THREE.Scene();
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bb9d1);
-scene.fog = new THREE.Fog(0x9bb9d1, 22, 65);
+scene.background=new THREE.Color(0x9bb9d1);
 
-const camera = new THREE.PerspectiveCamera(
-    70,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    150
-);
+scene.fog=new THREE.Fog(0x9bb9d1,22,65);
 
-camera.position.set(0, 1.65, 7);
-camera.lookAt(0, 1.5, -3);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,150);
 
-const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: false,
-    powerPreference: "high-performance"
-});
+camera.position.set(0,1.65,7);
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+camera.lookAt(0,1.5,-3);
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+
+renderer.setSize(innerWidth,innerHeight);
+
+renderer.shadowMap.enabled=true;
+
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure=1.15;
 
 container.appendChild(renderer.domElement);
 
-/* =========================
-   LIGHTING
-========================= */
+scene.add(new THREE.HemisphereLight(0xddeeff,0x45505c,2));
 
-const ambient = new THREE.HemisphereLight(
-    0xddeeff,
-    0x45505c,
-    2.0
-);
-scene.add(ambient);
+const mainLight=new THREE.DirectionalLight(0xffffff,2.5);
 
-const mainLight = new THREE.DirectionalLight(0xffffff, 2.5);
-mainLight.position.set(3, 10, 5);
-mainLight.castShadow = true;
+mainLight.position.set(3,10,5);
+
+mainLight.castShadow=true;
+
 scene.add(mainLight);
 
-const ceilingLight = new THREE.PointLight(0xffffff, 30, 30);
-ceilingLight.position.set(0, 5, -2);
+const ceilingLight=new THREE.PointLight(0xffffff,30,30);
+
+ceilingLight.position.set(0,5,-2);
+
 scene.add(ceilingLight);
 
-/* =========================
-   MATERIALS
-========================= */
+function mat(color,roughness=.8,metalness=0){
 
-function material(color, roughness = 0.8, metalness = 0) {
-    return new THREE.MeshStandardMaterial({
-        color,
-        roughness,
-        metalness
-    });
+return new THREE.MeshStandardMaterial({color,roughness,metalness});
+
 }
 
-const floorMat = material(0x78838c, 0.45);
-const wallMat = material(0xe0e4e6);
-const darkMat = material(0x172433);
-const goldMat = material(0xc4a15a, 0.3, 0.7);
-const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x9ed9ee,
-    roughness: 0.15,
-    metalness: 0.1,
-    transparent: true,
-    opacity: 0.45
+const floorMat=mat(0x78838c,.45);
+
+const wallMat=mat(0xe0e4e6);
+
+const darkMat=mat(0x172433);
+
+const goldMat=mat(0xc4a15a,.3,.7);
+
+const glassMat=new THREE.MeshStandardMaterial({
+
+color:0x9ed9ee,roughness:.15,metalness:.1,transparent:true,opacity:.45
+
 });
 
-/* =========================
-   BASIC OBJECT CREATION
-========================= */
+function box(w,h,d,x,y,z,m){
 
-function box(w,h,d,x,y,z,mat,cast=true,receive=true) {
-    const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(w,h,d),
-        mat
-    );
+const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
 
-    mesh.position.set(x,y,z);
-    mesh.castShadow = cast;
-    mesh.receiveShadow = receive;
-    scene.add(mesh);
-    return mesh;
+mesh.position.set(x,y,z);
+
+mesh.castShadow=true;
+
+mesh.receiveShadow=true;
+
+scene.add(mesh);
+
+return mesh;
+
 }
 
-function cylinder(radiusTop,radiusBottom,height,x,y,z,mat) {
-    const mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(radiusTop,radiusBottom,height,20),
-        mat
-    );
+function cylinder(rt,rb,h,x,y,z,m){
 
-    mesh.position.set(x,y,z);
-    mesh.castShadow = true;
-    scene.add(mesh);
-    return mesh;
+const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,20),m);
+
+mesh.position.set(x,y,z);
+
+mesh.castShadow=true;
+
+scene.add(mesh);
+
+return mesh;
+
 }
 
-/* =========================
-   AIRPORT ENVIRONMENT
-========================= */
+/* AIRPORT */
 
-// Floor
-box(40,0.25,55,0,-0.13,-12,floorMat);
+box(40,.25,55,0,-.13,-12,floorMat);
 
-// Floor tiles
-for(let x=-18; x<=18; x+=3) {
-    box(0.025,0.008,48,x,0.002,-12,material(0x596671),false,false);
+for(let x=-18;x<=18;x+=3){
+
+box(.025,.008,48,x,.002,-12,mat(0x596671));
+
 }
 
-for(let z=-35; z<=9; z+=3) {
-    box(38,0.008,0.025,0,0.003,z,material(0x596671),false,false);
+for(let z=-35;z<=9;z+=3){
+
+box(38,.008,.025,0,.003,z,mat(0x596671));
+
 }
 
-// Ceiling
-box(40,0.35,55,0,7,-12,material(0xd4d9de));
+box(40,.35,55,0,7,-12,mat(0xd4d9de));
 
-// Back wall
-box(40,7,0.4,0,3.5,-39,wallMat);
+box(40,7,.4,0,3.5,-39,wallMat);
 
-// Side walls
-box(0.35,7,55,-20,3.5,-12,wallMat);
-box(0.35,7,55,20,3.5,-12,wallMat);
+box(.35,7,55,-20,3.5,-12,wallMat);
 
-// Airport windows
-for(let x=-16; x<=16; x+=4) {
-    box(3.7,3.5,0.12,x,3.3,-38.75,glassMat,false,false);
-    box(0.12,3.8,0.16,x-1.9,3.3,-38.65,darkMat);
-    box(0.12,3.8,0.16,x+1.9,3.3,-38.65,darkMat);
-    box(3.8,0.12,0.16,x,1.4,-38.65,darkMat);
-    box(3.8,0.12,0.16,x,5.2,-38.65,darkMat);
+box(.35,7,55,20,3.5,-12,wallMat);
+
+for(let x=-16;x<=16;x+=4){
+
+box(3.7,3.5,.12,x,3.3,-38.75,glassMat);
+
+box(.12,3.8,.16,x-1.9,3.3,-38.65,darkMat);
+
+box(.12,3.8,.16,x+1.9,3.3,-38.65,darkMat);
+
+box(3.8,.12,.16,x,1.4,-38.65,darkMat);
+
+box(3.8,.12,.16,x,5.2,-38.65,darkMat);
+
 }
 
-// Columns
-for(let x=-17; x<=17; x+=8) {
-    box(0.35,6.5,0.35,x,3.25,-9,material(0xc5cbd1));
-    box(0.35,6.5,0.35,x,3.25,-24,material(0xc5cbd1));
+for(let x=-17;x<=17;x+=8){
+
+box(.35,6.5,.35,x,3.25,-9,mat(0xc5cbd1));
+
+box(.35,6.5,.35,x,3.25,-24,mat(0xc5cbd1));
+
 }
 
-// Ceiling lights
-for(let x=-15; x<=15; x+=5) {
-    for(let z=-32; z<=3; z+=8) {
-        box(2.4,0.08,0.45,x,6.78,z,material(0xffffff));
-    }
+for(let x=-15;x<=15;x+=5){
+
+for(let z=-32;z<=3;z+=8){
+
+box(2.4,.08,.45,x,6.78,z,mat(0xffffff));
+
 }
 
-// Airport departure information sign
-box(7,1.1,0.2,0,5.8,-12,darkMat);
-
-const sign = box(6.7,0.8,0.05,0,5.8,-11.86,material(0x10243a));
-sign.castShadow = false;
-
-// Airport check-in counter sign
-box(5,0.8,0.18,0,2.4,-2.2,darkMat);
-box(4.8,0.55,0.06,0,2.4,-2.08,material(0x173a50));
-
-/* =========================
-   CHECK-IN COUNTER
-========================= */
-
-// Main desk
-box(7.2,1.05,1.15,0,0.55,1.2,material(0x303b47));
-box(7.3,0.12,1.2,0,1.1,1.2,goldMat);
-box(7.4,0.12,1.25,0,0.05,1.2,darkMat);
-
-// Desk front panels
-box(6.8,0.65,0.04,0,0.57,1.78,material(0x202c3b));
-
-// Computer monitor
-box(1.3,0.85,0.12,0,1.85,0.75,darkMat);
-box(1.15,0.68,0.035,0,1.87,0.675,material(0x174b65));
-box(0.16,0.35,0.15,0,1.34,0.75,darkMat);
-box(0.65,0.07,0.4,0,1.2,0.75,material(0x242b33));
-
-// Keyboard
-box(0.8,0.06,0.3,0,1.2,1.0,material(0x111820));
-
-// Scanner
-box(0.65,0.15,0.45,-1.6,1.2,0.9,material(0x151c25));
-
-// Scanner glass
-box(0.45,0.015,0.32,-1.6,1.29,0.9,material(0x5ab9d8));
-
-// Baggage scale
-box(1.6,0.16,1.0,2.15,1.2,0.8,material(0x424d58));
-box(1.3,0.025,0.75,2.15,1.3,0.8,material(0x777f88));
-
-// Keyboard light
-const monitorLight = new THREE.PointLight(0x37a7ff, 3, 3);
-monitorLight.position.set(0,2,0.3);
-scene.add(monitorLight);
-
-// Desk chair
-cylinder(0.55,0.55,0.15,0,0.3,3.1,darkMat);
-box(0.95,1.1,0.16,0,0.9,3.55,darkMat);
-
-/* =========================
-   BAGGAGE BELT
-========================= */
-
-box(7,0.35,1.2,0,0.3,-2.2,material(0x242d37));
-
-for(let x=-3; x<=3; x+=0.5) {
-    cylinder(0.1,0.1,1.15,x,0.32,-2.2,material(0x555e66));
 }
 
-// Conveyor side rails
-box(7,0.16,0.12,0,0.55,-2.8,darkMat);
-box(7,0.16,0.12,0,0.55,-1.6,darkMat);
+box(7,1.1,.2,0,5.8,-12,darkMat);
 
-/* =========================
-   PASSENGER CREATION
-========================= */
+box(6.7,.8,.05,0,5.8,-11.86,mat(0x10243a));
 
-function createPassenger(clothesColor, skinColor=0xc58d68) {
+box(5,.8,.18,0,2.4,-2.2,darkMat);
 
-    const group = new THREE.Group();
+box(4.8,.55,.06,0,2.4,-2.08,mat(0x173a50));
 
-    const clothes = material(clothesColor);
-    const skin = material(skinColor);
-    const pants = material(0x253247);
-    const shoes = material(0x111111);
-    const hair = material(0x24201e);
+/* CHECK-IN COUNTER */
 
-    // Body
-    const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.28,0.38,1.0,16),
-        clothes
-    );
-    body.position.y = 1.25;
-    body.castShadow = true;
-    group.add(body);
+box(7.2,1.05,1.15,0,.55,1.2,mat(0x303b47));
 
-    // Head
-    const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.23,18,18),
-        skin
-    );
-    head.position.y = 2.0;
-    head.castShadow = true;
-    group.add(head);
+box(7.3,.12,1.2,0,1.1,1.2,goldMat);
 
-    // Hair
-    const hairMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.235,18,12,0,Math.PI*2,0,Math.PI/2),
-        hair
-    );
-    hairMesh.position.y = 2.08;
-    group.add(hairMesh);
+box(7.4,.12,1.25,0,.05,1.2,darkMat);
 
-    // Legs
-    for(let side of [-1,1]) {
-        const leg = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.105,0.12,0.85,12),
-            pants
-        );
-        leg.position.set(side*0.15,0.42,0);
-        leg.castShadow = true;
-        group.add(leg);
+box(6.8,.65,.04,0,.57,1.78,mat(0x202c3b));
 
-        const shoe = new THREE.Mesh(
-            new THREE.BoxGeometry(0.22,0.12,0.38),
-            shoes
-        );
-        shoe.position.set(side*0.15,0.05,0.08);
-        group.add(shoe);
+box(1.3,.85,.12,0,1.85,.75,darkMat);
 
-        const arm = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.09,0.08,0.8,12),
-            clothes
-        );
-        arm.position.set(side*0.36,1.28,0);
-        arm.rotation.z = side*0.12;
-        group.add(arm);
-    }
+box(1.15,.68,.035,0,1.87,.675,mat(0x174b65));
 
-    // Suitcase
-    const suitcase = new THREE.Group();
+box(.16,.35,.15,0,1.34,.75,darkMat);
 
-    const caseBody = new THREE.Mesh(
-        new THREE.BoxGeometry(0.5,0.65,0.25),
-        material(0x253e5b)
-    );
-    caseBody.position.y = 0.45;
-    suitcase.add(caseBody);
+box(.65,.07,.4,0,1.2,.75,mat(0x242b33));
 
-    const handle = new THREE.Mesh(
-        new THREE.BoxGeometry(0.22,0.12,0.06),
-        material(0x999999)
-    );
-    handle.position.y = 0.83;
-    suitcase.add(handle);
+box(.8,.06,.3,0,1.2,1,mat(0x111820));
 
-    suitcase.position.set(0.65,0,0.1);
-    group.add(suitcase);
+box(.65,.15,.45,-1.6,1.2,.9,mat(0x151c25));
 
-    group.position.set(0,0,-8);
-    scene.add(group);
+box(.45,.015,.32,-1.6,1.29,.9,mat(0x5ab9d8));
 
-    return group;
+box(1.6,.16,1,2.15,1.2,.8,mat(0x424d58));
+
+box(1.3,.025,.75,2.15,1.3,.8,mat(0x777f88));
+
+cylinder(.55,.55,.15,0,.3,3.1,darkMat);
+
+box(.95,1.1,.16,0,.9,3.55,darkMat);
+
+/* BAGGAGE BELT */
+
+box(7,.35,1.2,0,.3,-2.2,mat(0x242d37));
+
+for(let x=-3;x<=3;x+=.5){
+
+cylinder(.1,.1,1.15,x,.32,-2.2,mat(0x555e66));
+
 }
 
-/* =========================
-   PASSENGERS DATABASE
-========================= */
+box(7,.16,.12,0,.55,-2.8,darkMat);
 
-const passengers = [
-    {
-        name:"Ahmed Al Mansoori",
-        flight:"EK203",
-        airline:"Emirates",
-        destination:"London",
-        weight:27.5,
-        allowance:30,
-        seat:"21A",
-        color:0x263e63,
-        greeting:"السلام عليكم، عندي رحلة إلى لندن."
-    },
-    {
-        name:"Mohammed Al Nuaimi",
-        flight:"EY011",
-        airline:"Etihad Airways",
-        destination:"New York",
-        weight:43,
-        allowance:40,
-        seat:"34C",
-        color:0x465b43,
-        greeting:"مرحبا، رحلتي إلى نيويورك."
-    },
-    {
-        name:"James Wilson",
-        flight:"BA106",
-        airline:"British Airways",
-        destination:"London",
-        weight:22,
-        allowance:23,
-        seat:"18F",
-        color:0x424d72,
-        greeting:"مرحباً، أريد تسجيل الدخول للرحلة."
-    },
-    {
-        name:"Omar Hassan",
-        flight:"QR100",
-        airline:"Qatar Airways",
-        destination:"Doha",
-        weight:29,
-        allowance:25,
-        seat:"12B",
-        color:0x6b3442,
-        greeting:"السلام عليكم، هذه تذكرتي."
-    }
+box(7,.16,.12,0,.55,-1.6,darkMat);
+
+/* PASSENGERS */
+
+function createPassenger(clothesColor,skinColor=0xc58d68){
+
+const group=new THREE.Group();
+
+const clothes=mat(clothesColor);
+
+const skin=mat(skinColor);
+
+const pants=mat(0x253247);
+
+const shoes=mat(0x111111);
+
+const hair=mat(0x24201e);
+
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,1,16),clothes);
+
+body.position.y=1.25;
+
+body.castShadow=true;
+
+group.add(body);
+
+const head=new THREE.Mesh(new THREE.SphereGeometry(.23,18,18),skin);
+
+head.position.y=2;
+
+head.castShadow=true;
+
+group.add(head);
+
+const hairMesh=new THREE.Mesh(
+
+new THREE.SphereGeometry(.235,18,18,0,Math.PI*2,0,Math.PI/2),hair
+
+);
+
+hairMesh.position.y=2.08;
+
+group.add(hairMesh);
+
+for(const side of [-1,1]){
+
+const leg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.85,12),pants);
+
+leg.position.set(side*.15,.42,0);
+
+group.add(leg);
+
+const shoe=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.38),shoes);
+
+shoe.position.set(side*.15,.05,.08);
+
+group.add(shoe);
+
+const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.08,.8,12),clothes);
+
+arm.position.set(side*.36,1.28,0);
+
+arm.rotation.z=side*.12;
+
+group.add(arm);
+
+}
+
+const suitcase=new THREE.Group();
+
+const caseBody=new THREE.Mesh(new THREE.BoxGeometry(.5,.65,.25),mat(0x253e5b));
+
+caseBody.position.y=.45;
+
+suitcase.add(caseBody);
+
+const handle=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.06),mat(0x999999));
+
+handle.position.y=.83;
+
+suitcase.add(handle);
+
+suitcase.position.set(.65,0,.1);
+
+group.add(suitcase);
+
+group.position.set(0,0,-8);
+
+scene.add(group);
+
+return group;
+
+}
+
+/* PASSENGER DATA */
+
+const passengers=[
+
+{
+
+name:"Ahmed Al Mansoori",flight:"EK203",airline:"Emirates",
+
+destination:"London",weight:27.5,allowance:30,seat:"21A",
+
+color:0x263e63,
+
+greeting:"السلام عليكم، عندي رحلة إلى لندن.",
+
+reply:"وعليكم السلام، تفضل جواز سفرك وتذكرتك.",
+
+question:"هل يمكنني اختيار مقعد بجانب النافذة؟"
+
+},
+
+{
+
+name:"Mohammed Al Nuaimi",flight:"EY011",airline:"Etihad Airways",
+
+destination:"New York",weight:43,allowance:40,seat:"34C",
+
+color:0x465b43,
+
+greeting:"مرحبا، رحلتي إلى نيويورك.",
+
+reply:"أهلاً وسهلاً، تفضل جواز سفرك.",
+
+question:"كم الوزن المسموح للحقيبة؟"
+
+},
+
+{
+
+name:"James Wilson",flight:"BA106",airline:"British Airways",
+
+destination:"London",weight:22,allowance:23,seat:"18F",
+
+color:0x424d72,
+
+greeting:"مرحباً، أريد تسجيل الدخول للرحلة.",
+
+reply:"مرحباً بك، هل يمكنني رؤية جواز سفرك؟",
+
+question:"هل انتهت إجراءات تسجيل السفر؟"
+
+},
+
+{
+
+name:"Omar Hassan",flight:"QR100",airline:"Qatar Airways",
+
+destination:"Doha",weight:29,allowance:25,seat:"12B",
+
+color:0x6b3442,
+
+greeting:"السلام عليكم، هذه تذكرتي.",
+
+reply:"وعليكم السلام، سأتحقق من بيانات الحجز.",
+
+question:"هل أستطيع أخذ حقيبة إضافية؟"
+
+}
+
 ];
 
-let passengerIndex = 0;
-let passengerObject = null;
-let currentPassenger = passengers[0];
+let passengerIndex=0;
 
-let passportChecked = false;
-let bagChecked = false;
-let seatChosen = false;
-let boardingIssued = false;
-let started = false;
+let passengerObject=null;
 
-function spawnPassenger() {
+let currentPassenger=passengers[0];
 
-    if(passengerObject) {
-        scene.remove(passengerObject);
-    }
+let passportChecked=false;
 
-    currentPassenger = passengers[passengerIndex % passengers.length];
+let bagChecked=false;
 
-    passengerObject = createPassenger(currentPassenger.color);
+let seatChosen=false;
 
-    passportChecked = false;
-    bagChecked = false;
-    seatChosen = false;
-    boardingIssued = false;
+let boardingIssued=false;
 
-    document.getElementById("booking").style.display = "none";
+let started=false;
 
-    updateMessage("المسافر في طريقه إلى الكاونتر...");
+let passengerMoving=false;
 
-    updateBooking();
+let walkTime=0;
+
+function updateMessage(text){
+
+document.getElementById("message").textContent=text;
+
 }
 
-/* =========================
-   CAMERA CONTROLS
-========================= */
+function updateBooking(){
 
-let yaw = 0;
-let pitch = -0.03;
+document.getElementById("bName").textContent=currentPassenger.name;
 
-let dragging = false;
-let lastX = 0;
-let lastY = 0;
+document.getElementById("bFlight").textContent=currentPassenger.flight;
 
-const look = document.getElementById("look");
+document.getElementById("bAirline").textContent=currentPassenger.airline;
 
-look.addEventListener("pointerdown", e => {
-    dragging = true;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    look.setPointerCapture(e.pointerId);
+document.getElementById("bDestination").textContent=currentPassenger.destination;
+
+document.getElementById("bSeat").textContent=seatChosen?currentPassenger.seat:"Not selected";
+
+document.getElementById("bBag").textContent=currentPassenger.weight+" kg / "+currentPassenger.allowance+" kg";
+
+}
+
+function spawnPassenger(){
+
+if(passengerObject)scene.remove(passengerObject);
+
+currentPassenger=passengers[passengerIndex%passengers.length];
+
+passengerObject=createPassenger(currentPassenger.color);
+
+passportChecked=false;
+
+bagChecked=false;
+
+seatChosen=false;
+
+boardingIssued=false;
+
+document.getElementById("booking").style.display="none";
+
+updateBooking();
+
+updateMessage("المسافر في طريقه إلى الكاونتر...");
+
+}
+
+/* CAMERA */
+
+let yaw=0;
+
+let pitch=-.03;
+
+let dragging=false;
+
+let lastX=0;
+
+let lastY=0;
+
+const look=document.getElementById("look");
+
+look.addEventListener("pointerdown",e=>{
+
+dragging=true;
+
+lastX=e.clientX;
+
+lastY=e.clientY;
+
+look.setPointerCapture(e.pointerId);
+
 });
 
-look.addEventListener("pointermove", e => {
-    if(!dragging || !started) return;
+look.addEventListener("pointermove",e=>{
 
-    const dx = e.clientX-lastX;
-    const dy = e.clientY-lastY;
+if(!dragging||!started)return;
 
-    yaw -= dx*0.004;
-    pitch -= dy*0.003;
+const dx=e.clientX-lastX;
 
-    pitch = Math.max(-0.45,Math.min(0.45,pitch));
+const dy=e.clientY-lastY;
 
-    lastX = e.clientX;
-    lastY = e.clientY;
+yaw-=dx*.004;
+
+pitch-=dy*.003;
+
+pitch=Math.max(-.45,Math.min(.45,pitch));
+
+lastX=e.clientX;
+
+lastY=e.clientY;
+
 });
 
-look.addEventListener("pointerup", () => dragging = false);
-look.addEventListener("pointercancel", () => dragging = false);
+look.addEventListener("pointerup",()=>dragging=false);
 
-function updateCamera() {
+look.addEventListener("pointercancel",()=>dragging=false);
 
-    const direction = new THREE.Vector3(
-        Math.sin(yaw),
-        Math.sin(pitch),
-        -Math.cos(yaw)
-    );
+function updateCamera(){
 
-    const target = camera.position.clone().add(
-        direction.multiplyScalar(8)
-    );
+const direction=new THREE.Vector3(
 
-    camera.lookAt(target);
+Math.sin(yaw),
+
+Math.sin(pitch),
+
+-Math.cos(yaw)
+
+);
+
+camera.lookAt(camera.position.clone().add(direction.multiplyScalar(8)));
+
 }
 
-/* =========================
-   GAME ANIMATION
-========================= */
+/* ANIMATION */
 
-let passengerMoving = false;
-let walkTime = 0;
+function animatePassenger(delta){
 
-function animatePassenger(delta) {
+if(!passengerObject)return;
 
-    if(!passengerObject) return;
+if(passengerMoving){
 
-    if(passengerMoving) {
+passengerObject.position.z+=delta*1.8;
 
-        passengerObject.position.z += delta*1.8;
+walkTime+=delta*8;
 
-        walkTime += delta*8;
+if(passengerObject.position.z>=-.3){
 
-        passengerObject.rotation.y = 0;
+passengerObject.position.z=-.3;
 
-        if(passengerObject.position.z >= -0.3) {
-            passengerObject.position.z = -0.3;
-            passengerMoving = false;
-            updateMessage("المسافر وصل إلى الكاونتر. يمكنك التحدث معه.");
-        }
+passengerMoving=false;
 
-        passengerObject.position.y = Math.abs(Math.sin(walkTime))*0.035;
-    }
+updateMessage("المسافر وصل إلى الكاونتر. يمكنك التحدث معه.");
+
 }
 
-const clock = new THREE.Clock();
+passengerObject.position.y=Math.abs(Math.sin(walkTime))*.035;
 
-function animate() {
+}
 
-    requestAnimationFrame(animate);
+}
 
-    const delta = Math.min(clock.getDelta(),0.05);
+const clock=new THREE.Clock();
 
-    animatePassenger(delta);
+function animate(){
 
-    updateCamera();
+requestAnimationFrame(animate);
 
-    renderer.render(scene,camera);
+const delta=Math.min(clock.getDelta(),.05);
+
+animatePassenger(delta);
+
+updateCamera();
+
+renderer.render(scene,camera);
+
 }
 
 animate();
 
-/* =========================
-   UI HELPERS
-========================= */
+/* VOICE AND DIALOG */
 
-function updateMessage(text) {
-    document.getElementById("message").textContent = text;
+function speak(text){
+
+if(!("speechSynthesis" in window))return;
+
+window.speechSynthesis.cancel();
+
+const speech=new SpeechSynthesisUtterance(text);
+
+speech.lang="ar-SA";
+
+speech.rate=.9;
+
+speech.pitch=1;
+
+const voices=window.speechSynthesis.getVoices();
+
+const arabicVoice=voices.find(v=>v.lang.toLowerCase().startsWith("ar"));
+
+if(arabicVoice)speech.voice=arabicVoice;
+
+window.speechSynthesis.speak(speech);
+
 }
 
-function updateBooking() {
+function showDialog(title,text,buttonText="متابعة",callback=null){
 
-    document.getElementById("bName").textContent = currentPassenger.name;
-    document.getElementById("bFlight").textContent = currentPassenger.flight;
-    document.getElementById("bAirline").textContent = currentPassenger.airline;
-    document.getElementById("bDestination").textContent = currentPassenger.destination;
-    document.getElementById("bSeat").textContent =
-        seatChosen ? currentPassenger.seat : "Not selected";
+document.getElementById("dialogTitle").textContent=title;
 
-    document.getElementById("bBag").textContent =
-        currentPassenger.weight+" kg / "+currentPassenger.allowance+" kg";
+document.getElementById("dialogText").textContent=text;
+
+const button=document.getElementById("dialogButton");
+
+button.textContent=buttonText;
+
+button.onclick=callback||closeDialog;
+
+document.getElementById("dialog").style.display="block";
+
 }
 
-function speak(text) {
+window.closeDialog=function(){
 
-    if(!("speechSynthesis" in window)) return;
+document.getElementById("dialog").style.display="none";
 
-    window.speechSynthesis.cancel();
+};
 
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = "ar-SA";
-    speech.rate = 0.9;
-    speech.pitch = 1;
+/* CONVERSATION SYSTEM */
 
-    const voices = window.speechSynthesis.getVoices();
+let conversationStep=0;
 
-    const arabicVoice = voices.find(v =>
-        v.lang.toLowerCase().startsWith("ar")
-    );
+window.talk=function(){
 
-    if(arabicVoice) {
-        speech.voice = arabicVoice;
-    }
+if(passengerMoving){
 
-    window.speechSynthesis.speak(speech);
+toast("انتظر وصول المسافر إلى الكاونتر.");
+
+return;
+
 }
 
-function showDialog(title,text,buttonText="متابعة") {
+if(!passengerObject)return;
 
-    document.getElementById("dialogTitle").textContent = title;
-    document.getElementById("dialogText").textContent = text;
-    document.getElementById("dialogButton").textContent = buttonText;
+document.getElementById("booking").style.display="block";
 
-    document.getElementById("dialog").style.display = "block";
+conversationStep=0;
+
+showDialog(
+
+currentPassenger.name,
+
+currentPassenger.greeting,
+
+"الرد على المسافر",
+
+replyPassenger
+
+);
+
+speak(currentPassenger.greeting);
+
+updateMessage("المسافر يتحدث معك.");
+
+};
+
+window.replyPassenger=function(){
+
+conversationStep++;
+
+if(conversationStep===1){
+
+showDialog(
+
+"أنت - موظف التسجيل",
+
+"أهلاً وسهلاً بك. هل يمكنني رؤية جواز سفرك وتذكرة الرحلة؟",
+
+"المسافر يرد",
+
+replyPassenger
+
+);
+
+speak("أهلاً وسهلاً بك. هل يمكنني رؤية جواز سفرك وتذكرة الرحلة؟");
+
+return;
+
 }
 
-function closeDialog() {
-    document.getElementById("dialog").style.display = "none";
+if(conversationStep===2){
+
+showDialog(
+
+currentPassenger.name,
+
+currentPassenger.reply,
+
+"متابعة الحوار",
+
+replyPassenger
+
+);
+
+speak(currentPassenger.reply);
+
+return;
+
 }
 
-function toast(text) {
+if(conversationStep===3){
 
-    const element = document.getElementById("toast");
+showDialog(
 
-    element.textContent = text;
-    element.style.display = "block";
+"أنت - موظف التسجيل",
 
-    setTimeout(() => {
-        element.style.display = "none";
-    },2200);
+"شكراً لك. لحظة واحدة، سأتحقق من بيانات حجزك.",
+
+"إنهاء المحادثة",
+
+replyPassenger
+
+);
+
+speak("شكراً لك. لحظة واحدة، سأتحقق من بيانات حجزك.");
+
+return;
+
 }
 
-/* =========================
-   GAME ACTIONS
-========================= */
+showDialog(
 
-window.startGame = function() {
+currentPassenger.name,
 
-    started = true;
+currentPassenger.question,
 
-    document.getElementById("startScreen").style.display = "none";
+"إنهاء المحادثة",
 
-    spawnPassenger();
+function(){
 
-    passengerMoving = true;
+closeDialog();
 
-    speak("أهلاً بك في مطارنا الدولي. يرجى بدء إجراءات تسجيل المسافر.");
+updateMessage("انتهت المحادثة. يمكنك بدء إجراءات تسجيل السفر.");
 
-    updateMessage("بدأت الوردية. المسافر الأول في الطريق.");
+speak("شكراً لك.");
+
+}
+
+);
+
+speak(currentPassenger.question);
+
 };
 
-window.talk = function() {
+/* PASSPORT */
 
-    if(passengerMoving) {
-        toast("يرجى انتظار وصول المسافر إلى الكاونتر.");
-        return;
-    }
+window.checkPassport=function(){
 
-    if(!passengerObject) return;
+if(passengerMoving){
 
-    const text = currentPassenger.greeting;
+toast("انتظر وصول المسافر.");
 
-    showDialog(
-        currentPassenger.name,
-        text,
-        "الرد على المسافر"
-    );
+return;
 
-    speak(text);
+}
 
-    document.getElementById("booking").style.display = "block";
+passportChecked=true;
 
-    updateMessage("تحدث مع المسافر.");
+document.getElementById("booking").style.display="block";
+
+updateBooking();
+
+showDialog(
+
+"Passport Verification",
+
+"تم فحص جواز السفر بنجاح.\n\nPassenger: "+currentPassenger.name+
+
+"\nFlight: "+currentPassenger.flight+
+
+"\nDestination: "+currentPassenger.destination+
+
+"\n\nالبيانات مطابقة للحجز.",
+
+"تم"
+
+);
+
+speak("تم فحص جواز السفر بنجاح.");
+
+updateMessage("تم التحقق من جواز السفر.");
+
 };
 
-window.checkPassport = function() {
+/* BAGGAGE */
 
-    if(passengerMoving) {
-        toast("انتظر وصول المسافر.");
-        return;
-    }
+window.checkBag=function(){
 
-    passportChecked = true;
+if(!passportChecked){
 
-    document.getElementById("booking").style.display = "block";
+toast("يجب فحص جواز السفر أولاً.");
 
-    updateBooking();
+return;
 
-    showDialog(
-        "Passport Verification",
-        "تم فحص جواز السفر بنجاح.\n\nPassenger: "+currentPassenger.name+
-        "\nFlight: "+currentPassenger.flight+
-        "\nDestination: "+currentPassenger.destination+
-        "\n\nالبيانات مطابقة للحجز.",
-        "تم"
-    );
+}
 
-    speak("تم فحص جواز السفر بنجاح.");
+bagChecked=true;
 
-    updateMessage("تم التحقق من جواز السفر.");
+const overweight=currentPassenger.weight>currentPassenger.allowance;
+
+if(overweight){
+
+const extra=(currentPassenger.weight-currentPassenger.allowance).toFixed(1);
+
+showDialog(
+
+"Baggage Check",
+
+"وزن الحقيبة: "+currentPassenger.weight+" kg\n"+
+
+"الوزن المسموح: "+currentPassenger.allowance+" kg\n"+
+
+"الوزن الزائد: "+extra+" kg\n\n"+
+
+"يجب دفع رسوم الوزن الزائد أو إعادة توزيع الأمتعة.",
+
+"متابعة"
+
+);
+
+speak("الحقيبة تتجاوز الوزن المسموح. يرجى دفع رسوم الوزن الزائد.");
+
+updateMessage("تنبيه: وزن الحقيبة أعلى من المسموح.");
+
+}else{
+
+showDialog(
+
+"Baggage Check",
+
+"وزن الحقيبة: "+currentPassenger.weight+" kg\n"+
+
+"الوزن المسموح: "+currentPassenger.allowance+" kg\n\n"+
+
+"تم قبول الحقيبة بنجاح.",
+
+"ممتاز"
+
+);
+
+speak("تم قبول الحقيبة. شكراً لك.");
+
+updateMessage("تم قبول وزن الحقيبة.");
+
+}
+
+updateBooking();
+
 };
 
-window.checkBag = function() {
+/* SEAT */
 
-    if(!passportChecked) {
-        toast("يجب فحص جواز السفر أولاً.");
-        return;
-    }
+window.chooseSeat=function(){
 
-    bagChecked = true;
+if(!passportChecked){
 
-    const overweight = currentPassenger.weight > currentPassenger.allowance;
+toast("افحص جواز السفر أولاً.");
 
-    if(overweight) {
+return;
 
-        const extra = (
-            currentPassenger.weight-currentPassenger.allowance
-        ).toFixed(1);
+}
 
-        showDialog(
-            "Baggage Check",
-            "وزن الحقيبة: "+currentPassenger.weight+" kg\n"+
-            "الوزن المسموح: "+currentPassenger.allowance+" kg\n"+
-            "الوزن الزائد: "+extra+" kg\n\n"+
-            "يجب دفع رسوم الوزن الزائد أو إعادة توزيع الأمتعة.",
-            "متابعة"
-        );
+seatChosen=true;
 
-        speak("الحقيبة تتجاوز الوزن المسموح. يرجى دفع رسوم الوزن الزائد.");
+updateBooking();
 
-        updateMessage("تنبيه: وزن الحقيبة أعلى من المسموح.");
+showDialog(
 
-    } else {
+"Seat Selection",
 
-        showDialog(
-            "Baggage Check",
-            "وزن الحقيبة: "+currentPassenger.weight+" kg\n"+
-            "الوزن المسموح: "+currentPassenger.allowance+" kg\n\n"+
-            "تم قبول الحقيبة بنجاح.",
-            "ممتاز"
-        );
+"تم تخصيص المقعد التالي:\n\n"+
 
-        speak("تم قبول الحقيبة. شكراً لك.");
+"Seat: "+currentPassenger.seat+
 
-        updateMessage("تم قبول وزن الحقيبة.");
-    }
+"\nFlight: "+currentPassenger.flight+
 
-    updateBooking();
+"\nDestination: "+currentPassenger.destination,
+
+"تأكيد المقعد"
+
+);
+
+speak("تم اختيار المقعد بنجاح.");
+
+updateMessage("تم اختيار المقعد "+currentPassenger.seat);
+
 };
 
-window.chooseSeat = function() {
+/* BOARDING PASS */
 
-    if(!passportChecked) {
-        toast("افحص جواز السفر أولاً.");
-        return;
-    }
+window.printBoarding=function(){
 
-    seatChosen = true;
+if(!passportChecked){
 
-    updateBooking();
+toast("يجب فحص جواز السفر.");
 
-    showDialog(
-        "Seat Selection",
-        "تم تخصيص المقعد التالي:\n\n"+
-        "Seat: "+currentPassenger.seat+
-        "\nFlight: "+currentPassenger.flight+
-        "\nDestination: "+currentPassenger.destination,
-        "تأكيد المقعد"
-    );
+return;
 
-    speak("تم اختيار المقعد بنجاح.");
+}
 
-    updateMessage("تم اختيار المقعد "+currentPassenger.seat);
+if(!bagChecked){
+
+toast("يجب وزن الحقيبة.");
+
+return;
+
+}
+
+if(!seatChosen){
+
+toast("يجب اختيار المقعد.");
+
+return;
+
+}
+
+if(currentPassenger.weight>currentPassenger.allowance){
+
+toast("يجب معالجة الوزن الزائد أولاً.");
+
+return;
+
+}
+
+boardingIssued=true;
+
+showDialog(
+
+"BOARDING PASS ISSUED",
+
+"INTERNATIONAL AIRPORT\n\n"+
+
+"Passenger: "+currentPassenger.name+
+
+"\nAirline: "+currentPassenger.airline+
+
+"\nFlight: "+currentPassenger.flight+
+
+"\nDestination: "+currentPassenger.destination+
+
+"\nSeat: "+currentPassenger.seat+
+
+"\n\nتم إصدار بطاقة الصعود بنجاح.",
+
+"إنهاء"
+
+);
+
+speak("تم إصدار بطاقة الصعود. نتمنى لك رحلة سعيدة.");
+
+updateMessage("اكتملت إجراءات تسجيل المسافر.");
+
 };
 
-window.printBoarding = function() {
+/* NEXT PASSENGER */
 
-    if(!passportChecked) {
-        toast("يجب فحص جواز السفر.");
-        return;
-    }
+window.nextPassenger=function(){
 
-    if(!bagChecked) {
-        toast("يجب وزن الحقيبة.");
-        return;
-    }
+if(!boardingIssued){
 
-    if(!seatChosen) {
-        toast("يجب اختيار المقعد.");
-        return;
-    }
+toast("يجب إنهاء إجراءات المسافر الحالي أولاً.");
 
-    if(currentPassenger.weight > currentPassenger.allowance) {
-        toast("يجب معالجة الوزن الزائد أولاً.");
-        return;
-    }
+return;
 
-    boardingIssued = true;
+}
 
-    showDialog(
-        "BOARDING PASS ISSUED",
-        "INTERNATIONAL AIRPORT\n\n"+
-        "Passenger: "+currentPassenger.name+
-        "\nAirline: "+currentPassenger.airline+
-        "\nFlight: "+currentPassenger.flight+
-        "\nDestination: "+currentPassenger.destination+
-        "\nSeat: "+currentPassenger.seat+
-        "\n\nتم إصدار بطاقة الصعود بنجاح.",
-        "إنهاء"
-    );
+passengerIndex++;
 
-    speak("تم إصدار بطاقة الصعود. نتمنى لك رحلة سعيدة.");
+document.getElementById("dialog").style.display="none";
 
-    updateMessage("اكتملت إجراءات تسجيل المسافر.");
+spawnPassenger();
+
+passengerMoving=true;
+
+speak("المسافر التالي، تفضل إلى الكاونتر.");
+
+updateMessage("المسافر التالي في الطريق.");
+
 };
 
-window.nextPassenger = function() {
+/* START */
 
-    if(!boardingIssued) {
-        toast("يجب إنهاء إجراءات المسافر الحالي أولاً.");
-        return;
-    }
+window.startGame=function(){
 
-    passengerIndex++;
+started=true;
 
-    document.getElementById("dialog").style.display = "none";
+document.getElementById("startScreen").style.display="none";
 
-    spawnPassenger();
+spawnPassenger();
 
-    passengerMoving = true;
+passengerMoving=true;
 
-    speak("المسافر التالي، تفضل إلى الكاونتر.");
+speak("أهلاً بك في مطارنا الدولي. يرجى بدء إجراءات تسجيل المسافر.");
 
-    updateMessage("المسافر التالي في الطريق.");
+updateMessage("بدأت الوردية. المسافر الأول في الطريق.");
+
 };
 
-/* =========================
-   CLOCK
-========================= */
+/* TOAST */
 
-let minutes = 30;
-let hours = 8;
+function toast(text){
 
-setInterval(() => {
+const element=document.getElementById("toast");
 
-    if(!started) return;
+element.textContent=text;
 
-    minutes++;
+element.style.display="block";
 
-    if(minutes >= 60) {
-        minutes = 0;
-        hours++;
+setTimeout(()=>element.style.display="none",2200);
 
-        if(hours >= 24) hours = 0;
-    }
+}
 
-    document.getElementById("clock").textContent =
-        String(hours).padStart(2,"0")+":"+
-        String(minutes).padStart(2,"0");
+/* CLOCK */
+
+let minutes=30;
+
+let hours=8;
+
+setInterval(()=>{
+
+if(!started)return;
+
+minutes++;
+
+if(minutes>=60){
+
+minutes=0;
+
+hours++;
+
+if(hours>=24)hours=0;
+
+}
+
+document.getElementById("clock").textContent=
+
+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0");
 
 },60000);
 
-/* =========================
-   RESIZE
-========================= */
+/* RESIZE */
 
-window.addEventListener("resize",() => {
+window.addEventListener("resize",()=>{
 
-    camera.aspect = window.innerWidth/window.innerHeight;
-    camera.updateProjectionMatrix();
+camera.aspect=innerWidth/innerHeight;
 
-    renderer.setSize(window.innerWidth,window.innerHeight);
+camera.updateProjectionMatrix();
+
+renderer.setSize(innerWidth,innerHeight);
 
 });
 
-/* =========================
-   STARTUP
-========================= */
+/* ERROR REPORTING */
 
-window.addEventListener("error", event => {
-    console.error("Game error:",event.message);
+window.addEventListener("error",event=>{
+
+console.error("Game error:",event.message);
+
 });
 
-window.addEventListener("unhandledrejection", event => {
-    console.error("Game loading error:",event.reason);
+window.addEventListener("unhandledrejection",event=>{
+
+console.error("Game loading error:",event.reason);
+
 });
 
 </script>
 
 </body>
+
 </html>
