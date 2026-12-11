@@ -1296,47 +1296,66 @@ const delta=Math.min(clock.getDelta(),.05);
 updateScaleAnimation(delta);
 animatePassenger(delta);
 animateBackground(delta);
-updateInteractions(delta);
-updateDeparture(delta);
+/* PASSENGER CHAT SYSTEM */
 
-for(const roller of beltRollers){
-roller.rotation.z+=delta*5;
-}
-
-for(const stripe of beltStripes){
-stripe.position.x+=delta*1.35;
-if(stripe.position.x>3.5)stripe.position.x=-3.5;
-}
-
-if(scannerStatus==="scanning"){
-scannerPulse+=delta*8;
-}
-
-/* SEND MESSAGE - REAL AI */
-window.sendChatMessage=async function(message){
- const input=document.getElementById("chatInput");
- const value=(message??input.value).trim();
-
- if(!value)return;
+window.talk=function(){
 
  if(passengerMoving||departureAnimation){
   toast("انتظر حتى يقف المسافر عند الكاونتر.");
   return;
  }
 
+ if(!passengerObject)return;
+
+ document.getElementById("booking").style.display="block";
+
+ const box=document.getElementById("chatMessages");
+ box.innerHTML="";
+ chatHistory=[];
+
+ openChat();
+
+ addChatBubble(
+  "مرحباً! أنا "+currentPassenger.name+
+  ". كيف أقدر أساعدك؟",
+  "passenger"
+ );
+
+ updateMessage("تتحدث مع "+currentPassenger.name);
+};
+
+
+/* REAL AI CONNECTION */
+
+window.sendChatMessage=async function(message){
+
+ const input=document.getElementById("chatInput");
+ const value=(message??input.value).trim();
+
+ if(!value)return;
+
+ if(passengerMoving||departureAnimation){
+  toast("المسافر غير موجود عند الكاونتر حالياً.");
+  return;
+ }
+
+ const sendButton=document.getElementById("chatSend");
+
  addChatBubble(value,"staff");
  input.value="";
 
- const sendButton=document.getElementById("chatSend");
  sendButton.disabled=true;
- sendButton.textContent="...";
+ sendButton.textContent="جاري الرد...";
 
  try{
+
   const response=await fetch(
    "https://airport-ai.rashed-11m.workers.dev",
    {
     method:"POST",
-    headers:{"Content-Type":"application/json"},
+    headers:{
+     "Content-Type":"application/json"
+    },
     body:JSON.stringify({
      message:value,
      passenger:currentPassenger,
@@ -1345,108 +1364,64 @@ window.sendChatMessage=async function(message){
    }
   );
 
-  if(!response.ok)throw new Error("AI connection failed");
+  if(!response.ok){
+   throw new Error("AI Server Error: "+response.status);
+  }
 
   const data=await response.json();
 
-  if(!data.reply)throw new Error("No AI reply");
+  if(!data.reply){
+   throw new Error("No AI reply received");
+  }
 
   addChatBubble(data.reply,"passenger");
 
+  if(passengerObject?.userData?.arms?.[1]){
+   passengerObject.userData.arms[1].rotation.x=-.25;
+
+   setTimeout(()=>{
+    if(passengerObject?.userData?.arms?.[1]){
+     passengerObject.userData.arms[1].rotation.x=0;
+    }
+   },500);
+  }
+
  }catch(error){
-  console.error(error);
+
+  console.error("Passenger AI Error:",error);
+
   addChatBubble(
-   "عذراً، أواجه مشكلة في الاتصال. ممكن تعيد سؤالك؟",
+   "عذراً، أواجه مشكلة في الاتصال حالياً. حاول مرة ثانية.",
    "passenger"
   );
+
   toast("تعذر الاتصال بالذكاء الاصطناعي");
+
  }finally{
+
   sendButton.disabled=false;
   sendButton.textContent="إرسال";
+
  }
 
  updateMessage("تتحدث مع "+currentPassenger.name);
+
 };
+
+
+/* QUICK CHAT */
 
 window.quickChat=function(message){
  window.sendChatMessage(message);
 };
 
-document.getElementById("chatForm").addEventListener("submit",e=>{
+
+/* CHAT FORM */
+
+document.getElementById("chatForm").addEventListener("submit",function(e){
  e.preventDefault();
  window.sendChatMessage();
 });
-
-/* PASSPORT SCAN */
-return "وزن حقيبتي "+p.weight+" كجم، والوزن المسموح "+p.allowance+" كجم. "+(overweight?"واضح أن عندي وزن زائد قدره "+(p.weight-p.allowance).toFixed(1)+" كجم. شو الإجراء المطلوب؟":"الحمدلله، وزني ضمن الحد المسموح.");
-
-if(has(["مقعد","seat","نافذة","ممر","window","aisle"]))
-return seatChosen?"تم اختيار المقعد "+p.seat+". شكراً لك!":"المقعد المسجل في حجزي هو "+p.seat+". هل تقدر تأكده لي؟";
-
-if(has(["جواز","passport","هوية","فحص","scan"]))
-return passportChecked?"شكراً، تم التحقق من جوازي بنجاح.":"هذا جواز سفري. تقدر تفحصه من زر فحص الجواز.";
-
-if(has(["بطاقة الصعود","boarding","تذكرة","ticket"]))
-return boardingIssued?"استلمت بطاقة الصعود، شكراً لك!":"بعد ما تخلص فحص الجواز والوزن واختيار المقعد، تقدر تصدر لي بطاقة الصعود.";
-
-if(has(["بوابة","gate","متى","وقت","موعد","departure","إقلاع","الصعود"]))
-return "ما عندي رقم بوابة أو وقت إقلاع محفوظ في بيانات الحجز الحالية. الأفضل تتأكد من شاشة معلومات الرحلات في المطار.";
-
-if(has(["ترانزيت","transit","connecting"]))
-return "عندي رحلة "+p.flight+" إلى "+p.destination+". بيانات رحلة الربط غير موجودة عندي في الحجز الحالي.";
-
-if(has(["كرسي","wheelchair","مساعدة","احتياجات خاصة","مريض"]))
-return "أحتاج مساعدة من فضلك. ممكن تتواصل مع فريق خدمات المسافرين في المطار؟";
-
-if(has(["شكرا","شكراً","thanks","thank you"]))
-return "العفو، أشكرك على مساعدتك. أتمنى نكمل إجراءات السفر بسرعة.";
-
-if(has(["نعم","تمام","اوكي","okay","ok","حسنا","زين"]))
-return "ممتاز، شكراً لك. هل تحتاج أي معلومة ثانية عن حجزي؟";
-
-const fallbacks=[
-"ممكن توضح لي سؤالك أكثر؟ أقدر أتكلم عن الرحلة أو الوزن أو المقعد أو بطاقة الصعود.",
-"ما فهمت عليك بالكامل. تقصد تفاصيل رحلتي ولا الأمتعة؟",
-"خلني أتأكد من بيانات حجزي: رحلتي "+p.flight+" إلى "+p.destination+" على "+p.airline+". شو حاب تعرف؟"
-];
-
-return fallbacks[Math.floor(Math.random()*fallbacks.length)];
-}
-
-/* SEND MESSAGE */
-window.sendChatMessage=function(message){
-
-const input=document.getElementById("chatInput");
-const value=(message??input.value).trim();
-
-if(!value)return;
-
-if(passengerMoving||departureAnimation){
-toast("المسافر غير موجود عند الكاونتر حالياً.");
-return;
-}
-
-addChatBubble(value,"staff");
-input.value="";
-
-const answer=passengerAnswer(value);
-
-window.setTimeout(()=>{
-
-addChatBubble(answer,"passenger");
-
-if(passengerObject?.userData?.arms?.[1]){
-passengerObject.userData.arms[1].rotation.x=-.25;
-
-setTimeout(()=>{
-if(passengerObject?.userData?.arms?.[1]){
-passengerObject.userData.arms[1].rotation.x=0;
-}
-},500);
-}
-
-},420);
-
 updateMessage("تتحدث مع "+currentPassenger.name);
 };
 
