@@ -1380,40 +1380,66 @@ document.getElementById("booking").style.display="block";
 const box=document.getElementById("chatMessages");
 box.innerHTML="";
 chatHistory=[];
+window.sendChatMessage=async function(message){
+ const input=document.getElementById("chatInput");
+ const value=(message??input.value).trim();
 
-openChat();
+ if(!value)return;
 
-addChatBubble(
-currentPassenger.greeting||"مرحباً، أريد إتمام إجراءات السفر.",
-"passenger"
-);
+ if(passengerMoving||departureAnimation){
+  toast("المسافر غير موجود عند الكاونتر حالياً.");
+  return;
+ }
 
-addChatBubble(
-"أهلاً وسهلاً بك! أنا موظف التسجيل. اسألني عن الرحلة أو الأمتعة أو المقعد، وبساعدك.",
-"staff"
-);
+ addChatBubble(value,"staff");
+ input.value="";
 
-updateMessage("بدأت محادثة مع "+currentPassenger.name);
+ const sendButton=document.getElementById("chatSend");
+ sendButton.disabled=true;
+ sendButton.textContent="...";
 
-if(passengerObject?.userData?.arms?.[0]){
-passengerObject.userData.arms[0].rotation.x=-.2;
-}
+ try{
+  const response=await fetch(
+   "https://airport-ai.rashed-11m.workers.dev",
+   {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     message:value,
+     passenger:currentPassenger,
+     history:chatHistory.slice(-12)
+    })
+   }
+  );
+
+  if(!response.ok)throw new Error("AI connection failed");
+
+  const data=await response.json();
+
+  if(!data.reply)throw new Error("Empty AI response");
+
+  addChatBubble(data.reply,"passenger");
+
+  if(passengerObject?.userData?.arms?.[1]){
+   passengerObject.userData.arms[1].rotation.x=-.25;
+   setTimeout(()=>{
+    if(passengerObject?.userData?.arms?.[1]){
+     passengerObject.userData.arms[1].rotation.x=0;
+    }
+   },500);
+  }
+
+ }catch(error){
+  console.error("Passenger AI:",error);
+  addChatBubble("عذراً، أواجه مشكلة في الاتصال حالياً. ممكن تعيد سؤالك؟","passenger");
+  toast("تعذر الاتصال بالذكاء الاصطناعي");
+ }finally{
+  sendButton.disabled=false;
+  sendButton.textContent="إرسال";
+ }
+
+ updateMessage("تتحدث مع "+currentPassenger.name);
 };
-
-/* PASSENGER ANSWERS */
-function passengerAnswer(raw){
-
-const q=raw.toLowerCase();
-const p=currentPassenger;
-const has=(words)=>words.some(w=>q.includes(w));
-const overweight=p.weight>p.allowance;
-
-if(has(["مرحبا","هلا","السلام","hello","hi","صباح","مساء","hey"]))
-return "أهلاً وسهلاً! شكراً لمساعدتك. أنا متجه إلى "+p.destination+".";
-
-if(has(["اسمك","اسم","name","who are you"]))
-return "اسمي "+p.name+"، وسأسافر على الرحلة "+p.flight+".";
-
 if(has(["رحلة","flight","destination","وجهة","وين مسافر","إلى وين","تفاصيل الرحلة"]))
 return "رحلتي على "+p.airline+"، رقم الرحلة "+p.flight+"، والوجهة "+p.destination+".";
 
