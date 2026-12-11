@@ -1310,76 +1310,9 @@ if(stripe.position.x>3.5)stripe.position.x=-3.5;
 
 if(scannerStatus==="scanning"){
 scannerPulse+=delta*8;
-scannerBeam.material.opacity=.25+Math.sin(scannerPulse)*.2;
-scannerBeam.position.y=1.52+Math.sin(scannerPulse)*.025;
-}else{
-scannerBeam.material.opacity=0;
 }
 
-updateCamera();
-renderer.render(scene,camera);
-}
-
-animate();
-
-/* DIALOG */
-function showDialog(title,text,buttonText="متابعة",callback=null){
-document.getElementById("dialogTitle").textContent=title;
-document.getElementById("dialogText").textContent=text;
-
-const button=document.getElementById("dialogButton");
-button.textContent=buttonText;
-button.onclick=callback||closeDialog;
-
-document.getElementById("dialog").style.display="block";
-}
-
-window.closeDialog=function(){
-document.getElementById("dialog").style.display="none";
-};
-
-/* PASSENGER CHAT */
-let chatHistory=[];
-
-function addChatBubble(text,who){
-const box=document.getElementById("chatMessages");
-const bubble=document.createElement("div");
-
-bubble.className="chat-bubble "+(who==="staff"?"staff":"passenger");
-bubble.textContent=text;
-
-box.appendChild(bubble);
-box.scrollTop=box.scrollHeight;
-
-chatHistory.push({who,text});
-}
-
-function openChat(){
-const panel=document.getElementById("chatPanel");
-panel.style.display="flex";
-
-document.getElementById("chatTitle").textContent="💬 "+currentPassenger.name;
-document.getElementById("chatInput").focus();
-}
-
-window.closeChat=function(){
-document.getElementById("chatPanel").style.display="none";
-};
-
-window.talk=function(){
-
-if(passengerMoving||departureAnimation){
-toast("انتظر حتى يقف المسافر عند الكاونتر.");
-return;
-}
-
-if(!passengerObject)return;
-
-document.getElementById("booking").style.display="block";
-
-const box=document.getElementById("chatMessages");
-box.innerHTML="";
-chatHistory=[];
+/* SEND MESSAGE - REAL AI */
 window.sendChatMessage=async function(message){
  const input=document.getElementById("chatInput");
  const value=(message??input.value).trim();
@@ -1387,7 +1320,7 @@ window.sendChatMessage=async function(message){
  if(!value)return;
 
  if(passengerMoving||departureAnimation){
-  toast("المسافر غير موجود عند الكاونتر حالياً.");
+  toast("انتظر حتى يقف المسافر عند الكاونتر.");
   return;
  }
 
@@ -1416,22 +1349,16 @@ window.sendChatMessage=async function(message){
 
   const data=await response.json();
 
-  if(!data.reply)throw new Error("Empty AI response");
+  if(!data.reply)throw new Error("No AI reply");
 
   addChatBubble(data.reply,"passenger");
 
-  if(passengerObject?.userData?.arms?.[1]){
-   passengerObject.userData.arms[1].rotation.x=-.25;
-   setTimeout(()=>{
-    if(passengerObject?.userData?.arms?.[1]){
-     passengerObject.userData.arms[1].rotation.x=0;
-    }
-   },500);
-  }
-
  }catch(error){
-  console.error("Passenger AI:",error);
-  addChatBubble("عذراً، أواجه مشكلة في الاتصال حالياً. ممكن تعيد سؤالك؟","passenger");
+  console.error(error);
+  addChatBubble(
+   "عذراً، أواجه مشكلة في الاتصال. ممكن تعيد سؤالك؟",
+   "passenger"
+  );
   toast("تعذر الاتصال بالذكاء الاصطناعي");
  }finally{
   sendButton.disabled=false;
@@ -1440,13 +1367,17 @@ window.sendChatMessage=async function(message){
 
  updateMessage("تتحدث مع "+currentPassenger.name);
 };
-if(has(["رحلة","flight","destination","وجهة","وين مسافر","إلى وين","تفاصيل الرحلة"]))
-return "رحلتي على "+p.airline+"، رقم الرحلة "+p.flight+"، والوجهة "+p.destination+".";
 
-if(has(["شركة الطيران","الطيران","airline"]))
-return "شركة الطيران هي "+p.airline+"، ورقم الرحلة "+p.flight+".";
+window.quickChat=function(message){
+ window.sendChatMessage(message);
+};
 
-if(has(["وزن","حقيبة","أمتعة","baggage","luggage","kg","كيلو"]))
+document.getElementById("chatForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ window.sendChatMessage();
+});
+
+/* PASSPORT SCAN */
 return "وزن حقيبتي "+p.weight+" كجم، والوزن المسموح "+p.allowance+" كجم. "+(overweight?"واضح أن عندي وزن زائد قدره "+(p.weight-p.allowance).toFixed(1)+" كجم. شو الإجراء المطلوب؟":"الحمدلله، وزني ضمن الحد المسموح.");
 
 if(has(["مقعد","seat","نافذة","ممر","window","aisle"]))
