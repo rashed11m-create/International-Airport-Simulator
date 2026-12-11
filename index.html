@@ -1,6 +1,4 @@
-from pathlib import Path
-
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -92,6 +90,7 @@ button:disabled{opacity:.35}
 <script type="module">
 import * as THREE from "three";
 
+
 const container=document.getElementById("game");
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bb9d1);
@@ -164,6 +163,7 @@ box(.16,.35,.15,0,1.34,.75,darkMat);
 box(.65,.07,.4,0,1.2,.75,mat(0x242b33));
 box(.8,.06,.3,0,1.2,1,mat(0x111820));
 
+
 /* 3D PASSPORT SCANNER - جسم الجهاز وفتحة إدخال الجواز */
 const scannerGroup=new THREE.Group();
 const scannerBody=new THREE.Mesh(new THREE.BoxGeometry(.85,.18,.62),mat(0x202b37,.35,.55));
@@ -190,6 +190,7 @@ scannerLight.material.color.set(0x22ff77);scannerLight.material.emissive.set(0x0
 scannerLight.material.color.set(0xff2222);scannerLight.material.emissive.set(0xff0000);
 }
 }
+
 
 /* شاشة كمبيوتر الموظف: شاشة فعلية تعرض بيانات الحجز */
 const computerCanvas=document.createElement("canvas");
@@ -227,6 +228,7 @@ ctx.fillStyle="#8fa8bf";ctx.font="17px Arial";ctx.fillText("BAGGAGE: "+(bagCheck
 computerTexture.needsUpdate=true;
 }
 
+
 /* BAGGAGE AREA */
 box(1.6,.16,1,2.15,1.2,.8,mat(0x424d58));
 box(1.3,.025,.75,2.15,1.3,.8,mat(0x777f88));
@@ -235,11 +237,36 @@ box(1.1,.035,.8,2.15,1.47,.8,mat(0x252d35));
 box(.42,.12,.08,2.15,1.55,.8,mat(0x101820));
 cylinder(.55,.55,.15,0,.3,3.1,darkMat);
 box(.95,1.1,.16,0,.9,3.55,darkMat);
-/* BAGGAGE BELT */
+/* BAGGAGE BELT - animated rollers and moving belt */
 box(7,.35,1.2,0,.3,-2.2,mat(0x242d37));
-for(let x=-3;x<=3;x+=.5)cylinder(.1,.1,1.15,x,.32,-2.2,mat(0x555e66));
+const beltRollers=[];
+for(let x=-3.15;x<=3.15;x+=.45){
+ const roller=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,1.15,18),mat(0x697782,.65,.35));
+ roller.position.set(x,.32,-2.2);roller.rotation.x=Math.PI/2;roller.castShadow=true;scene.add(roller);beltRollers.push(roller);
+}
+const beltStripes=[];
+for(let x=-3.3;x<=3.3;x+=.42){
+ const stripe=box(.045,.012,1.04,x,.49,-2.2,mat(0x3d4852));
+ beltStripes.push(stripe);
+}
 box(7,.16,.12,0,.55,-2.8,darkMat);
 box(7,.16,.12,0,.55,-1.6,darkMat);
+/* 3D BOARDING PASS PRINTER */
+const printerGroup=new THREE.Group();
+const printerBody=new THREE.Mesh(new THREE.BoxGeometry(.92,.42,.72),mat(0x252f3a,.55,.35));
+printerBody.position.y=.21;printerGroup.add(printerBody);
+const printerTop=new THREE.Mesh(new THREE.BoxGeometry(.78,.055,.60),mat(0x596571,.45,.35));
+printerTop.position.set(0,.445,0);printerGroup.add(printerTop);
+const printerSlot=new THREE.Mesh(new THREE.BoxGeometry(.52,.035,.055),mat(0x080d12));
+  printerSlot.position.set(0,.34,.37);printerGroup.add(printerSlot);
+const printerLip=new THREE.Mesh(new THREE.BoxGeometry(.58,.035,.10),mat(0x111820));
+printerLip.position.set(0,.29,.38);printerGroup.add(printerLip);
+const printerLed=new THREE.Mesh(new THREE.SphereGeometry(.035,14,12),new THREE.MeshStandardMaterial({color:0x39df86,emissive:0x137a42,emissiveIntensity:.8}));
+printerLed.position.set(.36,.47,.24);printerGroup.add(printerLed);
+printerGroup.position.set(1.25,1.12,.92);scene.add(printerGroup);
+const printerPaper=new THREE.Mesh(new THREE.BoxGeometry(.46,.008,.24),mat(0xf4f0df,.8));
+printerPaper.position.set(0,.31,.39);printerPaper.visible=false;printerGroup.add(printerPaper);
+
 /* CHARACTER HELPERS */
 function sphere(parent,r,x,y,z,material,sx=1,sy=1,sz=1){
 const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),material);
@@ -335,8 +362,9 @@ const passengers=[
 ];
 let passengerIndex=0,passengerObject=null,currentPassenger=passengers[0];
 let passportChecked=false,bagChecked=false,seatChosen=false,boardingIssued=false,started=false,passengerMoving=false;
-let passportAnimation=null,bagAnimation=null,cardAnimation=null,departureAnimation=false;
-let passportScanPending=false,passportScanTimer=null;
+let passportAnimation=null,bagAnimation=null,beltBagAnimation=null,cardAnimation=null,departureAnimation=false;
+let passportScanPending=false,passportScanTimer=null,passportHandedOver=false;
+let bagAccepted=false,bagOnBelt=false,beltBagPhase=0;
 function createPassengerFromData(p){
 return createPassenger({clothesColor:p.color,skinColor:p.skin,style:p.style,hairColor:p.hair,withSuitcase:true,accessory:p.style==="female"?"scarf":"none"});
 }
@@ -396,7 +424,10 @@ drawComputerScreen();
 function resetInteractions(){
 if(passportScanTimer){clearTimeout(passportScanTimer);passportScanTimer=null;}
 passportScanPending=false;setScannerStatus("idle");
-passportAnimation=null;bagAnimation=null;cardAnimation=null;departureAnimation=false;
+passportAnimation=null;bagAnimation=null;beltBagAnimation=null;cardAnimation=null;departureAnimation=false;
+passportHandedOver=false;bagAccepted=false;bagOnBelt=false;beltBagPhase=0;
+printerPaper.visible=false;printerPaper.scale.set(1,1,1);
+printerLed.material.color.setHex(0x39df86);printerLed.material.emissive.setHex(0x137a42);
 if(passengerObject){
 const data=passengerObject.userData;data.passport.visible=false;data.boardingCard.visible=false;
 if(data.suitcase){
@@ -444,7 +475,7 @@ if(t>=1){if(animation.callback)animation.callback();return true;}return false;
 function startPassportAnimation(){
 if(!passengerObject)return;
 const data=passengerObject.userData,passport=data.passport;
-passport.visible=true;data.arms[1].rotation.x=-.9;data.arms[1].rotation.z=-.25;
+passport.visible=true;passportHandedOver=false;data.arms[1].rotation.x=-.9;data.arms[1].rotation.z=-.25;
 passportAnimation={phase:0,timer:0,passport,arm:data.arms[1]};
 updateMessage("المسافر يمد جواز سفره إليك...");
 }
@@ -462,8 +493,14 @@ updateMessage("المسافر يرفع الحقيبة ويضعها على الم
 function startCardAnimation(){
 if(!passengerObject)return;
 const data=passengerObject.userData,card=data.boardingCard;
-card.visible=true;card.position.set(0,-.82,.12);data.arms[1].rotation.x=-1;data.arms[1].rotation.z=-.2;
-cardAnimation={phase:0,timer:0,card,arm:data.arms[1]};updateMessage("الموظف يجهز بطاقة الصعود لتسليمها...");
+passengerObject.updateMatrixWorld(true);scene.attach(card);
+card.visible=true;
+const slotWorld=new THREE.Vector3(0,.31,.48);printerGroup.localToWorld(slotWorld);
+card.position.copy(slotWorld);card.rotation.set(0,0,0);
+printerPaper.visible=true;printerPaper.scale.set(.15,1,.25);
+printerLed.material.color.setHex(0xffbd45);printerLed.material.emissive.setHex(0x9a5b12);
+cardAnimation={phase:0,timer:0,card};
+updateMessage("الطابعة تستقبل أمر الطباعة...");
 }
 /* INTERACTION ANIMATION UPDATE */
 function updateInteractions(delta){
@@ -482,25 +519,54 @@ passportAnimation.passport.visible=true;passportAnimation.phase=2;passportAnimat
 }
 if(passportAnimation.phase===2&&passportAnimation.timer>1){
 data.arms[1].rotation.x=0;data.arms[1].rotation.z=0;passportAnimation=null;
-updateMessage("الجواز موجود على الكاونتر. يمكنك إكمال الفحص.");
+passportHandedOver=true;
+updateMessage("وصل الجواز إلى الموظف. يبدأ الفحص الآن...");
+if(typeof window.checkPassport==="function")window.checkPassport();
 }
 }
-if(bagAnimation&&updateObjectAnimation(bagAnimation)){bagAnimation=null;data.arms[0].rotation.x=0;data.arms[0].rotation.z=0;}
+if(bagAnimation&&updateObjectAnimation(bagAnimation)){
+bagAnimation=null;data.arms[0].rotation.x=0;data.arms[0].rotation.z=0;
+if(bagAccepted&&data.suitcase){
+const bag=data.suitcase;bag.visible=true;
+beltBagPhase=1;beltBagAnimation=moveObject(bag,new THREE.Vector3(2,.72,-2.2),1.35);
+updateMessage("تم قبول الوزن. الحقيبة تنتقل إلى سير الأمتعة...");
+}
+}
+if(beltBagAnimation&&updateObjectAnimation(beltBagAnimation)){
+if(beltBagPhase===1){
+beltBagPhase=2;
+beltBagAnimation=moveObject(beltBagAnimation.object,new THREE.Vector3(-2.7,.72,-2.2),4.2);
+bagOnBelt=true;updateMessage("الحقيبة تتحرك على السير باتجاه منطقة التحميل.");
+}else{
+beltBagAnimation=null;beltBagPhase=0;
+updateMessage("وصلت الحقيبة إلى نهاية سير الأمتعة.");
+}
+}
 if(cardAnimation){
 cardAnimation.timer+=delta;
-if(cardAnimation.phase===0&&cardAnimation.timer>1){
-cardAnimation.phase=1;cardAnimation.timer=0;const card=cardAnimation.card;
-passengerObject.updateMatrixWorld(true);scene.attach(card);
-cardAnimation.object=moveObject(card,new THREE.Vector3(.45,1.45,1.4),.8);
-updateMessage("بطاقة الصعود أصبحت جاهزة للتسليم.");
+if(cardAnimation.phase===0){
+printerPaper.visible=true;
+printerPaper.scale.x=Math.min(1,printerPaper.scale.x+delta*1.5);
+if(cardAnimation.timer>1.35){
+cardAnimation.phase=1;cardAnimation.timer=0;
+const card=cardAnimation.card;
+const output=new THREE.Vector3(0,.34,.52);printerGroup.localToWorld(output);
+card.position.copy(output);
+cardAnimation.object=moveObject(card,new THREE.Vector3(.55,1.42,1.35),1.05);
+updateMessage("الطابعة أخرجت بطاقة الصعود...");
 }
-if(cardAnimation.phase===1&&updateObjectAnimation(cardAnimation.object)){cardAnimation.phase=2;cardAnimation.timer=0;}
-if(cardAnimation.phase===2&&cardAnimation.timer>1){
-cardAnimation=null;data.arms[1].rotation.x=0;data.arms[1].rotation.z=0;updateMessage("المسافر استلم بطاقة الصعود.");
+}
+if(cardAnimation.phase===1&&updateObjectAnimation(cardAnimation.object)){
+cardAnimation.phase=2;cardAnimation.timer=0;
+}
+if(cardAnimation.phase===2&&cardAnimation.timer>.65){
+cardAnimation=null;data.arms[1].rotation.x=0;data.arms[1].rotation.z=0;
+printerPaper.visible=false;printerLed.material.color.setHex(0x39df86);printerLed.material.emissive.setHex(0x137a42);
+updateMessage("تم تسليم بطاقة الصعود للمسافر.");
 }
 }
 }
-/* PASSENGER MOVEMENT */
+ /* PASSENGER MOVEMENT */
 function animatePassenger(delta){
 if(!passengerObject)return;
 if(passengerMoving){
@@ -513,7 +579,10 @@ function startDeparture(){
 if(!passengerObject)return;
 departureAnimation=true;passengerMoving=true;
 const data=passengerObject.userData;data.arms[1].rotation.x=0;data.arms[1].rotation.z=0;
-if(data.suitcase&&data.suitcase.parent!==passengerObject){passengerObject.attach(data.suitcase);data.suitcase.position.copy(data.originalSuitcasePosition);}
+if(data.suitcase&&data.suitcase.parent!==passengerObject){
+ passengerObject.attach(data.suitcase);data.suitcase.position.copy(data.originalSuitcasePosition);
+ data.suitcase.rotation.set(0,0,0);
+}
 passengerObject.rotation.y=Math.PI;updateMessage("المسافر استلم بطاقته ويغادر الكاونتر...");
 }
 function updateDeparture(delta){
@@ -527,6 +596,8 @@ function animate(){
 requestAnimationFrame(animate);
 const delta=Math.min(clock.getDelta(),.05);
 animatePassenger(delta);animateBackground(delta);updateInteractions(delta);updateDeparture(delta);
+for(const roller of beltRollers)roller.rotation.z+=delta*5;
+for(const stripe of beltStripes){stripe.position.x+=delta*1.35;if(stripe.position.x>3.5)stripe.position.x=-3.5;}
 if(scannerStatus==="scanning"){
 scannerPulse+=delta*8;
 scannerBeam.material.opacity=.25+Math.sin(scannerPulse)*.2;
@@ -555,7 +626,7 @@ window.closeDialog=function(){document.getElementById("dialog").style.display="n
 /* CONVERSATION */
 let conversationStep=0;
 window.talk=function(){
-if(passengerMoving){toast("انتظر وصول المسافر إلى الكاونتر.");return;}
+if(passengerMoving){toast("انتظر وصول المسافر.");return;}
 if(!passengerObject)return;
 document.getElementById("booking").style.display="block";conversationStep=0;
 showDialog(currentPassenger.name,currentPassenger.greeting,"الرد على المسافر",replyPassenger);
@@ -584,7 +655,8 @@ window.checkPassport=function(){
 if(passengerMoving||departureAnimation){toast("انتظر حتى يقف المسافر عند الكاونتر.");return;}
 if(passportChecked){toast("تم فحص الجواز بالفعل.");return;}
 if(passportScanPending){toast("جاري فحص جواز السفر، انتظر قليلاً.");return;}
-if(passportAnimation){toast("انتظر حتى يستلم الموظف الجواز.");return;}
+if(passportAnimation||passportScanPending){toast("انتظر حتى يستلم الموظف الجواز.");return;}
+if(!passportHandedOver){startPassportAnimation();return;}
 passportScanPending=true;setScannerStatus("scanning");drawComputerScreen();
 updateMessage("جهاز الماسح يفحص جواز السفر...");
 speak("جاري فحص جواز السفر.");
@@ -604,6 +676,7 @@ if(!passportChecked){toast("يجب فحص جواز السفر أولاً.");retu
 if(passengerMoving||departureAnimation){toast("انتظر حتى يقف المسافر.");return;}
 if(!bagChecked){startBagAnimation();bagChecked=true;}
 const overweight=currentPassenger.weight>currentPassenger.allowance;
+bagAccepted=!overweight;
 if(overweight){
 const extra=(currentPassenger.weight-currentPassenger.allowance).toFixed(1);
 showDialog("Baggage Check","وزن الحقيبة: "+currentPassenger.weight+" kg\nالوزن المسموح: "+currentPassenger.allowance+
@@ -678,10 +751,4 @@ window.addEventListener("error",event=>console.error("Game error:",event.message
 window.addEventListener("unhandledrejection",event=>console.error("Game loading error:",event.reason));
 </script>
 </body>
-</html>
-'''
-
-out = Path("/mnt/data/International-Airport-Simulator-3D-FULL.html")
-out.write_text(html, encoding="utf-8")
-print(f"تم إنشاء الملف الكامل: {out.name}")
-print(f"الحجم: {out.stat().st_size:,} بايت")
+</html> 
