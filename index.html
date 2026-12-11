@@ -90,7 +90,6 @@ button:disabled{opacity:.35}
 <script type="module">
 import * as THREE from "three";
 
-
 const container=document.getElementById("game");
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bb9d1);
@@ -114,20 +113,32 @@ scene.add(mainLight);
 const ceilingLight=new THREE.PointLight(0xffffff,30,30);
 ceilingLight.position.set(0,5,-2);
 scene.add(ceilingLight);
-function mat(color,roughness=.8,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness});}
+
+function mat(color,roughness=.8,metalness=0){
+return new THREE.MeshStandardMaterial({color,roughness,metalness});
+}
 const floorMat=mat(0x78838c,.45);
 const wallMat=mat(0xe0e4e6);
 const darkMat=mat(0x172433);
 const goldMat=mat(0xc4a15a,.3,.7);
 const glassMat=new THREE.MeshStandardMaterial({color:0x9ed9ee,roughness:.15,metalness:.1,transparent:true,opacity:.45});
+
 function box(w,h,d,x,y,z,m){
 const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
-mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh;
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+scene.add(mesh);
+return mesh;
 }
 function cylinder(rt,rb,h,x,y,z,m){
 const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,20),m);
-mesh.position.set(x,y,z);mesh.castShadow=true;scene.add(mesh);return mesh;
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+scene.add(mesh);
+return mesh;
 }
+
 /* AIRPORT */
 box(40,.25,55,0,-.13,-12,floorMat);
 for(let x=-18;x<=18;x+=3)box(.025,.008,48,x,.002,-12,mat(0x596671));
@@ -147,11 +158,14 @@ for(let x=-17;x<=17;x+=8){
 box(.35,6.5,.35,x,3.25,-9,mat(0xc5cbd1));
 box(.35,6.5,.35,x,3.25,-24,mat(0xc5cbd1));
 }
-for(let x=-15;x<=15;x+=5){for(let z=-32;z<=3;z+=8)box(2.4,.08,.45,x,6.78,z,mat(0xffffff));}
+for(let x=-15;x<=15;x+=5){
+for(let z=-32;z<=3;z+=8)box(2.4,.08,.45,x,6.78,z,mat(0xffffff));
+}
 box(7,1.1,.2,0,5.8,-12,darkMat);
 box(6.7,.8,.05,0,5.8,-11.86,mat(0x10243a));
 box(5,.8,.18,0,2.4,-2.2,darkMat);
 box(4.8,.55,.06,0,2.4,-2.08,mat(0x173a50));
+
 /* COUNTER */
 box(7.2,1.05,1.15,0,.55,1.2,mat(0x303b47));
 box(7.3,.12,1.2,0,1.1,1.2,goldMat);
@@ -163,71 +177,104 @@ box(.16,.35,.15,0,1.34,.75,darkMat);
 box(.65,.07,.4,0,1.2,.75,mat(0x242b33));
 box(.8,.06,.3,0,1.2,1,mat(0x111820));
 
-
-/* 3D PASSPORT SCANNER - جسم الجهاز وفتحة إدخال الجواز */
+/* 3D PASSPORT SCANNER */
 const scannerGroup=new THREE.Group();
 const scannerBody=new THREE.Mesh(new THREE.BoxGeometry(.85,.18,.62),mat(0x202b37,.35,.55));
-scannerBody.position.y=.12;scannerGroup.add(scannerBody);
+scannerBody.position.y=.12;
+scannerGroup.add(scannerBody);
 const scannerTop=new THREE.Mesh(new THREE.BoxGeometry(.72,.035,.48),mat(0x414d59,.3,.5));
-scannerTop.position.y=.225;scannerGroup.add(scannerTop);
+scannerTop.position.y=.225;
+scannerGroup.add(scannerTop);
 const scannerSlot=new THREE.Mesh(new THREE.BoxGeometry(.48,.018,.08),mat(0x05090d,.2));
-scannerSlot.position.set(0,.25,.12);scannerGroup.add(scannerSlot);
+scannerSlot.position.set(0,.25,.12);
+scannerGroup.add(scannerSlot);
 const scannerGlass=new THREE.Mesh(new THREE.BoxGeometry(.38,.012,.22),new THREE.MeshStandardMaterial({color:0x173f55,emissive:0x092d42,emissiveIntensity:.5,metalness:.7,roughness:.2}));
-scannerGlass.position.set(0,.25,-.08);scannerGroup.add(scannerGlass);
+scannerGlass.position.set(0,.25,-.08);
+scannerGroup.add(scannerGlass);
 const scannerLight=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),new THREE.MeshStandardMaterial({color:0xff2222,emissive:0xff0000,emissiveIntensity:1}));
-scannerLight.position.set(.32,.27,-.2);scannerGroup.add(scannerLight);
-scannerGroup.position.set(-1.6,1.29,.9);scene.add(scannerGroup);
+scannerLight.position.set(.32,.27,-.2);
+scannerGroup.add(scannerLight);
+scannerGroup.position.set(-1.6,1.29,.9);
+scene.add(scannerGroup);
 const scannerBeam=new THREE.Mesh(new THREE.PlaneGeometry(.34,.18),new THREE.MeshBasicMaterial({color:0x24bfff,transparent:true,opacity:0,side:THREE.DoubleSide}));
-scannerBeam.position.set(-1.6,1.555,.82);scene.add(scannerBeam);
+scannerBeam.position.set(-1.6,1.555,.82);
+scene.add(scannerBeam);
 let scannerStatus="idle",scannerPulse=0;
 function setScannerStatus(status){
 scannerStatus=status;
 if(status==="scanning"){
-scannerLight.material.color.set(0xffaa00);scannerLight.material.emissive.set(0xff6600);
+scannerLight.material.color.set(0xffaa00);
+scannerLight.material.emissive.set(0xff6600);
 }else if(status==="success"){
-scannerLight.material.color.set(0x22ff77);scannerLight.material.emissive.set(0x00ff44);
+scannerLight.material.color.set(0x22ff77);
+scannerLight.material.emissive.set(0x00ff44);
 }else{
-scannerLight.material.color.set(0xff2222);scannerLight.material.emissive.set(0xff0000);
+scannerLight.material.color.set(0xff2222);
+scannerLight.material.emissive.set(0xff0000);
 }
 }
 
-
-/* شاشة كمبيوتر الموظف: شاشة فعلية تعرض بيانات الحجز */
+/* COMPUTER SCREEN */
 const computerCanvas=document.createElement("canvas");
-computerCanvas.width=1024;computerCanvas.height=600;
+computerCanvas.width=1024;
+computerCanvas.height=600;
 const computerCtx=computerCanvas.getContext("2d");
 const computerTexture=new THREE.CanvasTexture(computerCanvas);
 computerTexture.colorSpace=THREE.SRGBColorSpace;
 const computerScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.12,.66),new THREE.MeshBasicMaterial({map:computerTexture,toneMapped:false}));
-computerScreen.position.set(0,1.87,.699);scene.add(computerScreen);
+computerScreen.position.set(0,1.87,.699);
+scene.add(computerScreen);
+
 function drawComputerScreen(){
 const ctx=computerCtx,w=computerCanvas.width,h=computerCanvas.height;
-ctx.fillStyle="#071321";ctx.fillRect(0,0,w,h);
-ctx.fillStyle="#132a40";ctx.fillRect(0,0,w,82);
-ctx.fillStyle="#e8c77a";ctx.font="bold 32px Arial";ctx.fillText("AIRPORT CHECK-IN SYSTEM",30,50);
-ctx.fillStyle="#70e3a0";ctx.font="bold 20px Arial";ctx.fillText("● SYSTEM ONLINE",770,48);
-ctx.fillStyle="#dce8f4";ctx.font="bold 27px Arial";ctx.fillText("PASSENGER INFORMATION",30,128);
+ctx.fillStyle="#071321";
+ctx.fillRect(0,0,w,h);
+ctx.fillStyle="#132a40";
+ctx.fillRect(0,0,w,82);
+ctx.fillStyle="#e8c77a";
+ctx.font="bold 32px Arial";
+ctx.fillText("AIRPORT CHECK-IN SYSTEM",30,50);
+ctx.fillStyle="#70e3a0";
+ctx.font="bold 20px Arial";
+ctx.fillText("● SYSTEM ONLINE",770,48);
+ctx.fillStyle="#dce8f4";
+ctx.font="bold 27px Arial";
+ctx.fillText("PASSENGER INFORMATION",30,128);
 const p=currentPassenger;
 const rows=[
-["PASSENGER",p.name],["FLIGHT",p.flight],["AIRLINE",p.airline],
-["DESTINATION",p.destination],["SEAT",seatChosen?p.seat:"NOT SELECTED"],
+["PASSENGER",p.name],
+["FLIGHT",p.flight],
+["AIRLINE",p.airline],
+["DESTINATION",p.destination],
+["SEAT",seatChosen?p.seat:"NOT SELECTED"],
 ["BAGGAGE",p.weight+" KG / "+p.allowance+" KG"]
 ];
 let y=190;
 for(const row of rows){
-ctx.fillStyle="#91a9bd";ctx.font="21px Arial";ctx.fillText(row[0],35,y);
-ctx.fillStyle="#ffffff";ctx.font="bold 23px Arial";ctx.fillText(String(row[1]),360,y);
-ctx.strokeStyle="#30465a";ctx.beginPath();ctx.moveTo(30,y+17);ctx.lineTo(990,y+17);ctx.stroke();
+ctx.fillStyle="#91a9bd";
+ctx.font="21px Arial";
+ctx.fillText(row[0],35,y);
+ctx.fillStyle="#ffffff";
+ctx.font="bold 23px Arial";
+ctx.fillText(String(row[1]),360,y);
+ctx.strokeStyle="#30465a";
+ctx.beginPath();
+ctx.moveTo(30,y+17);
+ctx.lineTo(990,y+17);
+ctx.stroke();
 y+=58;
 }
-ctx.fillStyle="#e8c77a";ctx.font="bold 20px Arial";ctx.fillText("PASSPORT SCANNER",35,555);
+ctx.fillStyle="#e8c77a";
+ctx.font="bold 20px Arial";
+ctx.fillText("PASSPORT SCANNER",35,555);
 ctx.fillStyle=scannerStatus==="success"?"#50e58a":scannerStatus==="scanning"?"#ffbf58":"#ff7777";
 const scannerLabel=scannerStatus==="success"?"VERIFIED":scannerStatus==="scanning"?"SCANNING...":"WAITING";
 ctx.fillText(scannerLabel,300,555);
-ctx.fillStyle="#8fa8bf";ctx.font="17px Arial";ctx.fillText("BAGGAGE: "+(bagChecked?"CHECKED":"PENDING")+"   |   BOARDING: "+(boardingIssued?"ISSUED":"PENDING"),540,555);
+ctx.fillStyle="#8fa8bf";
+ctx.font="17px Arial";
+ctx.fillText("BAGGAGE: "+(bagChecked?"CHECKED":"PENDING")+"   |   BOARDING: "+(boardingIssued?"ISSUED":"PENDING"),540,555);
 computerTexture.needsUpdate=true;
 }
-
 
 /* BAGGAGE AREA */
 box(1.6,.16,1,2.15,1.2,.8,mat(0x424d58));
@@ -235,67 +282,151 @@ box(1.3,.025,.75,2.15,1.3,.8,mat(0x777f88));
 const scalePlatform=box(1.35,.10,1.05,2.15,1.40,.8,mat(0x777f88,.35,.4));
 box(1.1,.035,.8,2.15,1.47,.8,mat(0x252d35));
 box(.42,.12,.08,2.15,1.55,.8,mat(0x101820));
+
+/* DIGITAL WEIGHT DISPLAY */
+const scaleCanvas=document.createElement("canvas");
+scaleCanvas.width=512;
+scaleCanvas.height=192;
+const scaleCtx=scaleCanvas.getContext("2d");
+const scaleTexture=new THREE.CanvasTexture(scaleCanvas);
+const scaleScreen=new THREE.Mesh(new THREE.PlaneGeometry(.36,.105),new THREE.MeshBasicMaterial({map:scaleTexture,toneMapped:false}));
+scaleScreen.position.set(2.15,1.55,.846);
+scene.add(scaleScreen);
+const scaleStatusLamp=new THREE.Mesh(new THREE.SphereGeometry(.035,14,12),new THREE.MeshStandardMaterial({color:0x77818a,emissive:0x111111}));
+scaleStatusLamp.position.set(2.43,1.55,.85);
+scene.add(scaleStatusLamp);
+let scaleDisplayValue=0,scaleDisplayTarget=0,scaleDisplayState="idle",scaleDisplayTimer=0;
+
+function drawScaleDisplay(){
+scaleCtx.fillStyle="#07120f";
+scaleCtx.fillRect(0,0,512,192);
+scaleCtx.strokeStyle="#294b3c";
+scaleCtx.lineWidth=8;
+scaleCtx.strokeRect(5,5,502,182);
+scaleCtx.fillStyle="#8bb6a0";
+scaleCtx.font="bold 30px Arial";
+scaleCtx.fillText("BAGGAGE SCALE",22,42);
+scaleCtx.textAlign="right";
+scaleCtx.fillStyle=scaleDisplayState==="overweight"?"#ff5656":scaleDisplayState==="accepted"?"#54ff9a":"#d9ffe9";
+scaleCtx.font="bold 76px Arial";
+scaleCtx.fillText(scaleDisplayValue.toFixed(1)+" kg",480,125);
+scaleCtx.textAlign="left";
+scaleCtx.font="bold 24px Arial";
+const label=scaleDisplayState==="weighing"?"WEIGHING...":scaleDisplayState==="accepted"?"WEIGHT ACCEPTED":scaleDisplayState==="overweight"?"OVERWEIGHT":"READY";
+scaleCtx.fillStyle=scaleDisplayState==="overweight"?"#ff5656":scaleDisplayState==="accepted"?"#54ff9a":"#8bb6a0";
+scaleCtx.fillText(label,22,165);
+scaleTexture.needsUpdate=true;
+}
+
+function setScaleDisplay(state,value=0){
+scaleDisplayState=state;
+scaleDisplayValue=value;
+scaleDisplayTarget=value;
+scaleDisplayTimer=0;
+const color=state==="overweight"?0xff3434:state==="accepted"?0x39ff86:state==="weighing"?0xffc247:0x77818a;
+scaleStatusLamp.material.color.setHex(color);
+scaleStatusLamp.material.emissive.setHex(state==="idle"?0x111111:color);
+drawScaleDisplay();
+}
+setScaleDisplay("idle",0);
 cylinder(.55,.55,.15,0,.3,3.1,darkMat);
 box(.95,1.1,.16,0,.9,3.55,darkMat);
-/* BAGGAGE BELT - animated rollers and moving belt */
+
+/* BAGGAGE BELT */
 box(7,.35,1.2,0,.3,-2.2,mat(0x242d37));
 const beltRollers=[];
 for(let x=-3.15;x<=3.15;x+=.45){
- const roller=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,1.15,18),mat(0x697782,.65,.35));
- roller.position.set(x,.32,-2.2);roller.rotation.x=Math.PI/2;roller.castShadow=true;scene.add(roller);beltRollers.push(roller);
+const roller=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,1.15,18),mat(0x697782,.65,.35));
+roller.position.set(x,.32,-2.2);
+roller.rotation.x=Math.PI/2;
+roller.castShadow=true;
+scene.add(roller);
+beltRollers.push(roller);
 }
 const beltStripes=[];
 for(let x=-3.3;x<=3.3;x+=.42){
- const stripe=box(.045,.012,1.04,x,.49,-2.2,mat(0x3d4852));
- beltStripes.push(stripe);
+const stripe=box(.045,.012,1.04,x,.49,-2.2,mat(0x3d4852));
+beltStripes.push(stripe);
 }
 box(7,.16,.12,0,.55,-2.8,darkMat);
 box(7,.16,.12,0,.55,-1.6,darkMat);
-/* 3D BOARDING PASS PRINTER */
+
+/* BOARDING PASS PRINTER */
 const printerGroup=new THREE.Group();
 const printerBody=new THREE.Mesh(new THREE.BoxGeometry(.92,.42,.72),mat(0x252f3a,.55,.35));
-printerBody.position.y=.21;printerGroup.add(printerBody);
+printerBody.position.y=.21;
+printerGroup.add(printerBody);
 const printerTop=new THREE.Mesh(new THREE.BoxGeometry(.78,.055,.60),mat(0x596571,.45,.35));
-printerTop.position.set(0,.445,0);printerGroup.add(printerTop);
+printerTop.position.set(0,.445,0);
+printerGroup.add(printerTop);
 const printerSlot=new THREE.Mesh(new THREE.BoxGeometry(.52,.035,.055),mat(0x080d12));
-  printerSlot.position.set(0,.34,.37);printerGroup.add(printerSlot);
+printerSlot.position.set(0,.34,.37);
+printerGroup.add(printerSlot);
 const printerLip=new THREE.Mesh(new THREE.BoxGeometry(.58,.035,.10),mat(0x111820));
-printerLip.position.set(0,.29,.38);printerGroup.add(printerLip);
+printerLip.position.set(0,.29,.38);
+printerGroup.add(printerLip);
 const printerLed=new THREE.Mesh(new THREE.SphereGeometry(.035,14,12),new THREE.MeshStandardMaterial({color:0x39df86,emissive:0x137a42,emissiveIntensity:.8}));
-printerLed.position.set(.36,.47,.24);printerGroup.add(printerLed);
-printerGroup.position.set(1.25,1.12,.92);scene.add(printerGroup);
+printerLed.position.set(.36,.47,.24);
+printerGroup.add(printerLed);
+printerGroup.position.set(1.25,1.12,.92);
+scene.add(printerGroup);
 const printerPaper=new THREE.Mesh(new THREE.BoxGeometry(.46,.008,.24),mat(0xf4f0df,.8));
-printerPaper.position.set(0,.31,.39);printerPaper.visible=false;printerGroup.add(printerPaper);
+printerPaper.position.set(0,.31,.39);
+printerPaper.visible=false;
+printerGroup.add(printerPaper);
 
 /* CHARACTER HELPERS */
 function sphere(parent,r,x,y,z,material,sx=1,sy=1,sz=1){
 const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),material);
-mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);mesh.castShadow=true;parent.add(mesh);return mesh;
+mesh.position.set(x,y,z);
+mesh.scale.set(sx,sy,sz);
+mesh.castShadow=true;
+parent.add(mesh);
+return mesh;
 }
 function createPassport(){
 const g=new THREE.Group();
-const cover=new THREE.Mesh(new THREE.BoxGeometry(.22,.15,.025),mat(0x173b32,.5));g.add(cover);
-const line=new THREE.Mesh(new THREE.BoxGeometry(.13,.008,.004),mat(0xd9bd73));line.position.z=.015;line.position.y=.025;g.add(line);
-sphere(g,.025,0,-.015,.017,mat(0xd9bd73),1,.7,.2);return g;
+const cover=new THREE.Mesh(new THREE.BoxGeometry(.22,.15,.025),mat(0x173b32,.5));
+g.add(cover);
+const line=new THREE.Mesh(new THREE.BoxGeometry(.13,.008,.004),mat(0xd9bd73));
+line.position.z=.015;
+line.position.y=.025;
+g.add(line);
+sphere(g,.025,0,-.015,.017,mat(0xd9bd73),1,.7,.2);
+return g;
 }
 function createBoardingCard(){
 const g=new THREE.Group();
-const paper=new THREE.Mesh(new THREE.BoxGeometry(.30,.18,.012),mat(0xf4f0df,.8));g.add(paper);
-const stripe=new THREE.Mesh(new THREE.BoxGeometry(.30,.025,.014),mat(0x183b58));stripe.position.y=.055;g.add(stripe);
-for(let i=0;i<6;i++){const line=new THREE.Mesh(new THREE.BoxGeometry(.12,.006,.014),mat(0x555555));line.position.set(-.055,-.005-i*.018,.008);g.add(line);}
+const paper=new THREE.Mesh(new THREE.BoxGeometry(.30,.18,.012),mat(0xf4f0df,.8));
+g.add(paper);
+const stripe=new THREE.Mesh(new THREE.BoxGeometry(.30,.025,.014),mat(0x183b58));
+stripe.position.y=.055;
+g.add(stripe);
+for(let i=0;i<6;i++){
+const line=new THREE.Mesh(new THREE.BoxGeometry(.12,.006,.014),mat(0x555555));
+line.position.set(-.055,-.005-i*.018,.008);
+g.add(line);
+}
 return g;
 }
-function createPassenger(options={}){
+ function createPassenger(options={}){
 const {clothesColor=0x263e63,skinColor=0xc58d68,withSuitcase=true,style="male",hairColor=0x24201e,pantsColor=0x253247,accessory="none"}=options;
 const group=new THREE.Group();
 const clothes=mat(clothesColor,.85),skin=mat(skinColor),pants=mat(pantsColor),shoes=mat(0x111111),hair=mat(hairColor),detail=mat(0xe0d5c1),dark=mat(0x292323);
 const female=style==="female";
 const body=new THREE.Mesh(new THREE.CylinderGeometry(female?.29:.28,female?.34:.38,1,18),clothes);
-body.position.y=1.25;body.castShadow=true;group.add(body);
-const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.18,12),skin);neck.position.y=1.83;group.add(neck);
-const head=new THREE.Group();head.position.y=2;group.add(head);
+body.position.y=1.25;
+body.castShadow=true;
+group.add(body);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.09,.1,.18,12),skin);
+neck.position.y=1.83;
+group.add(neck);
+const head=new THREE.Group();
+head.position.y=2;
+group.add(head);
 sphere(head,.235,0,0,0,skin,1,.98,.9);
-sphere(head,.065,-.225,-.015,0,skin,.55,1,1);sphere(head,.065,.225,-.015,0,skin,.55,1,1);
+sphere(head,.065,-.225,-.015,0,skin,.55,1,1);
+sphere(head,.065,.225,-.015,0,skin,.55,1,1);
 const eyeWhite=mat(0xf5f1e9),iris=mat(0x30251c);
 for(const side of [-1,1]){
 sphere(head,.035,side*.085,.035,.194,eyeWhite,1,1,.55);
@@ -304,51 +435,98 @@ sphere(head,.009,side*.085,.04,.226,mat(0xffffff),1,1,.5);
 sphere(head,.043,side*.085,.095,.17,hair,1,.28,.5);
 }
 sphere(head,.045,0,-.025,.22,skin,.7,1,1);
-const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.018),dark);mouth.position.set(0,-.105,.204);head.add(mouth);
+const mouth=new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.018),dark);
+mouth.position.set(0,-.105,.204);
+head.add(mouth);
 if(female){
 sphere(head,.245,0,.12,-.005,hair,1,1.12,.95);
-sphere(head,.11,-.19,-.12,-.02,hair,1,1.8,1.05);sphere(head,.11,.19,-.12,-.02,hair,1,1.8,1.05);
+sphere(head,.11,-.19,-.12,-.02,hair,1,1.8,1.05);
+sphere(head,.11,.19,-.12,-.02,hair,1,1.8,1.05);
 }else{
 sphere(head,.24,0,.13,-.015,hair,1,.55,.95);
-sphere(head,.075,-.2,.06,.04,hair,.9,1,.8);sphere(head,.075,.2,.06,.04,hair,.9,1,.8);
+sphere(head,.075,-.2,.06,.04,hair,.9,1,.8);
+sphere(head,.075,.2,.06,.04,hair,.9,1,.8);
 }
-const collar1=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.07),detail);collar1.position.set(-.09,1.69,.25);collar1.rotation.z=-.3;group.add(collar1);
-const collar2=collar1.clone();collar2.position.x=.09;collar2.rotation.z=.3;group.add(collar2);
+const collar1=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.07),detail);
+collar1.position.set(-.09,1.69,.25);
+collar1.rotation.z=-.3;
+group.add(collar1);
+const collar2=collar1.clone();
+collar2.position.x=.09;
+collar2.rotation.z=.3;
+group.add(collar2);
 if(!female){
-const shirtLine=new THREE.Mesh(new THREE.BoxGeometry(.025,.55,.012),detail);shirtLine.position.set(0,1.3,.285);group.add(shirtLine);
+const shirtLine=new THREE.Mesh(new THREE.BoxGeometry(.025,.55,.012),detail);
+shirtLine.position.set(0,1.3,.285);
+group.add(shirtLine);
 for(let i=0;i<3;i++)sphere(group,.018,0,1.48-i*.14,.3,detail);
 }else{
-const belt=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.37),mat(0x25252a));belt.position.set(0,.94,.015);group.add(belt);
+const belt=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.37),mat(0x25252a));
+belt.position.set(0,.94,.015);
+group.add(belt);
 }
 const legs=[],arms=[],hands=[];
 for(const side of [-1,1]){
-const legPivot=new THREE.Group();legPivot.position.set(side*.15,.85,0);
-const leg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.85,12),pants);leg.position.y=-.42;leg.castShadow=true;legPivot.add(leg);
-const shoe=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.38),shoes);shoe.position.set(0,-.82,.08);legPivot.add(shoe);
-group.add(legPivot);legs.push(legPivot);
-const armPivot=new THREE.Group();armPivot.position.set(side*.34,1.62,0);
-const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.08,.8,12),clothes);arm.position.y=-.4;arm.castShadow=true;armPivot.add(arm);
-const hand=sphere(armPivot,.09,0,-.83,.015,skin);group.add(armPivot);arms.push(armPivot);hands.push(hand);
+const legPivot=new THREE.Group();
+legPivot.position.set(side*.15,.85,0);
+const leg=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.85,12),pants);
+leg.position.y=-.42;
+leg.castShadow=true;
+legPivot.add(leg);
+const shoe=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.38),shoes);
+shoe.position.set(0,-.82,.08);
+legPivot.add(shoe);
+group.add(legPivot);
+legs.push(legPivot);
+const armPivot=new THREE.Group();
+armPivot.position.set(side*.34,1.62,0);
+const arm=new THREE.Mesh(new THREE.CylinderGeometry(.09,.08,.8,12),clothes);
+arm.position.y=-.4;
+arm.castShadow=true;
+armPivot.add(arm);
+const hand=sphere(armPivot,.09,0,-.83,.015,skin);
+group.add(armPivot);
+arms.push(armPivot);
+hands.push(hand);
 }
-const passport=createPassport();passport.position.set(0,-.82,.12);passport.visible=false;arms[1].add(passport);
-const boardingCard=createBoardingCard();boardingCard.position.set(0,-.82,.12);boardingCard.visible=false;arms[1].add(boardingCard);
+const passport=createPassport();
+passport.position.set(0,-.82,.12);
+passport.visible=false;
+arms[1].add(passport);
+const boardingCard=createBoardingCard();
+boardingCard.position.set(0,-.82,.12);
+boardingCard.visible=false;
+arms[1].add(boardingCard);
 if(accessory==="scarf"){
-const scarf=new THREE.Mesh(new THREE.BoxGeometry(.18,.42,.09),mat(0x9c2632));scarf.position.set(.08,1.45,.3);scarf.rotation.z=-.12;group.add(scarf);
+const scarf=new THREE.Mesh(new THREE.BoxGeometry(.18,.42,.09),mat(0x9c2632));
+scarf.position.set(.08,1.45,.3);
+scarf.rotation.z=-.12;
+group.add(scarf);
 }
 let suitcase=null;
 if(withSuitcase){
 suitcase=new THREE.Group();
 const caseColor=[0x253e5b,0x6b3442,0x303030,0x76603b][Math.floor(Math.random()*4)];
-const caseBody=new THREE.Mesh(new THREE.BoxGeometry(.5,.65,.25),mat(caseColor,.45));caseBody.position.y=.45;suitcase.add(caseBody);
-const handle=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.06),mat(0x999999));handle.position.y=.83;suitcase.add(handle);
+const caseBody=new THREE.Mesh(new THREE.BoxGeometry(.5,.65,.25),mat(caseColor,.45));
+caseBody.position.y=.45;
+suitcase.add(caseBody);
+const handle=new THREE.Mesh(new THREE.BoxGeometry(.22,.12,.06),mat(0x999999));
+handle.position.y=.83;
+suitcase.add(handle);
 for(const side of [-1,1]){
-const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.05,12),mat(0x111111));wheel.rotation.z=Math.PI/2;wheel.position.set(side*.16,.08,.1);suitcase.add(wheel);
+const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.05,12),mat(0x111111));
+wheel.rotation.z=Math.PI/2;
+wheel.position.set(side*.16,.08,.1);
+suitcase.add(wheel);
 }
-suitcase.position.set(.65,0,.1);group.add(suitcase);
+suitcase.position.set(.65,0,.1);
+group.add(suitcase);
 }
 group.userData={legs,arms,hands,body,head,suitcase,passport,boardingCard,walkPhase:Math.random()*6,idlePhase:Math.random()*6,originalSuitcasePosition:suitcase?suitcase.position.clone():null};
-scene.add(group);return group;
+scene.add(group);
+return group;
 }
+
 /* PASSENGERS */
 const passengers=[
 {name:"Ahmed Al Mansoori",flight:"EK203",airline:"Emirates",destination:"London",weight:27.5,allowance:30,seat:"21A",color:0x263e63,skin:0x9c6748,style:"male",hair:0x201711,greeting:"السلام عليكم، عندي رحلة إلى لندن.",reply:"وعليكم السلام، تفضل جواز سفرك وتذكرتك.",question:"هل يمكنني اختيار مقعد بجانب النافذة؟"},
@@ -360,14 +538,17 @@ const passengers=[
 {name:"Daniel Smith",flight:"BA220",airline:"British Airways",destination:"Manchester",weight:21,allowance:23,seat:"20D",color:0x596b72,skin:0xf0c5a4,style:"male",hair:0x8a684b,greeting:"مرحباً، لدي رحلة إلى مانشستر.",reply:"أهلاً وسهلاً، تفضل جواز سفرك.",question:"متى يبدأ الصعود إلى الطائرة؟"},
 {name:"Aisha Rahman",flight:"QR701",airline:"Qatar Airways",destination:"Doha",weight:26,allowance:25,seat:"17B",color:0x5d456e,skin:0x9b674b,style:"female",hair:0x171311,greeting:"السلام عليكم، هذه تذكرتي.",reply:"وعليكم السلام، تفضلي جواز سفرك.",question:"هل أستطيع حمل حقيبة يدوية؟"}
 ];
+
 let passengerIndex=0,passengerObject=null,currentPassenger=passengers[0];
 let passportChecked=false,bagChecked=false,seatChosen=false,boardingIssued=false,started=false,passengerMoving=false;
 let passportAnimation=null,bagAnimation=null,beltBagAnimation=null,cardAnimation=null,departureAnimation=false;
 let passportScanPending=false,passportScanTimer=null,passportHandedOver=false;
 let bagAccepted=false,bagOnBelt=false,beltBagPhase=0;
+
 function createPassengerFromData(p){
 return createPassenger({clothesColor:p.color,skinColor:p.skin,style:p.style,hairColor:p.hair,withSuitcase:true,accessory:p.style==="female"?"scarf":"none"});
 }
+
 /* BACKGROUND PASSENGERS */
 const backgroundPassengers=[];
 const backgroundOptions=[
@@ -381,37 +562,79 @@ const backgroundOptions=[
 function createBackgroundPassengers(){
 backgroundOptions.forEach(options=>{
 const person=createPassenger({...options,withSuitcase:true});
-person.scale.setScalar(.72);person.position.set(-7+Math.random()*14,0,-8-Math.random()*12);
-person.userData.background=true;person.userData.direction=Math.random()>.5?1:-1;person.userData.speed=.45+Math.random()*.4;backgroundPassengers.push(person);
+person.scale.setScalar(.72);
+person.position.set(-7+Math.random()*14,0,-8-Math.random()*12);
+person.userData.background=true;
+person.userData.direction=Math.random()>.5?1:-1;
+person.userData.speed=.45+Math.random()*.4;
+backgroundPassengers.push(person);
 });
 }
 createBackgroundPassengers();
+
 function animateCharacter(person,delta,walking){
 const data=person.userData;
 if(walking){
-data.walkPhase+=delta*8;const swing=Math.sin(data.walkPhase)*.55;
-data.legs[0].rotation.x=swing;data.legs[1].rotation.x=-swing;
-data.arms[0].rotation.x=-swing*.65;data.arms[1].rotation.x=swing*.65;
+data.walkPhase+=delta*8;
+const swing=Math.sin(data.walkPhase)*.55;
+data.legs[0].rotation.x=swing;
+data.legs[1].rotation.x=-swing;
+data.arms[0].rotation.x=-swing*.65;
+data.arms[1].rotation.x=swing*.65;
 person.position.y=Math.abs(Math.sin(data.walkPhase*2))*.035;
-if(data.suitcase){data.suitcase.rotation.x=Math.sin(data.walkPhase)*.035;data.suitcase.position.y=Math.abs(Math.sin(data.walkPhase*2))*.025;}
+if(data.suitcase){
+data.suitcase.rotation.x=Math.sin(data.walkPhase)*.035;
+data.suitcase.position.y=Math.abs(Math.sin(data.walkPhase*2))*.025;
+}
 }else{
-data.idlePhase+=delta;data.legs[0].rotation.x=0;data.legs[1].rotation.x=0;
-data.arms[0].rotation.x=Math.sin(data.idlePhase)*.025;data.arms[1].rotation.x=-Math.sin(data.idlePhase)*.025;
+data.idlePhase+=delta;
+data.legs[0].rotation.x=0;
+data.legs[1].rotation.x=0;
+data.arms[0].rotation.x=Math.sin(data.idlePhase)*.025;
+data.arms[1].rotation.x=-Math.sin(data.idlePhase)*.025;
 person.position.y=0;
-if(data.suitcase){data.suitcase.rotation.x=0;data.suitcase.position.y=0;}
-data.body.rotation.z=Math.sin(data.idlePhase*.8)*.012;data.head.rotation.y=Math.sin(data.idlePhase*.6)*.035;
+if(data.suitcase){
+data.suitcase.rotation.x=0;
+data.suitcase.position.y=0;
+}
+data.body.rotation.z=Math.sin(data.idlePhase*.8)*.012;
+data.head.rotation.y=Math.sin(data.idlePhase*.6)*.035;
 }
 }
 function animateBackground(delta){
 for(const person of backgroundPassengers){
-const data=person.userData;person.position.x+=data.direction*data.speed*delta;
-if(person.position.x>9){person.position.x=-9;person.position.z=-8-Math.random()*12;}
-if(person.position.x< -9){person.position.x=9;person.position.z=-8-Math.random()*12;}
-person.rotation.y=data.direction>0?Math.PI/2:-Math.PI/2;animateCharacter(person,delta,true);
+const data=person.userData;
+person.position.x+=data.direction*data.speed*delta;
+if(person.position.x>9){
+person.position.x=-9;
+person.position.z=-8-Math.random()*12;
+}
+if(person.position.x< -9){
+person.position.x=9;
+person.position.z=-8-Math.random()*12;
+}
+person.rotation.y=data.direction>0?Math.PI/2:-Math.PI/2;
+animateCharacter(person,delta,true);
 }
 }
+
 /* GAME STATE */
-function updateMessage(text){document.getElementById("message").textContent=text;}
+function updateMessage(text){
+document.getElementById("message").textContent=text;
+}
+function updateScaleAnimation(delta){
+if(scaleDisplayState!=="weighing")return;
+scaleDisplayTimer+=delta;
+scaleDisplayValue+=(scaleDisplayTarget-scaleDisplayValue)*Math.min(1,delta*3.5);
+if(scaleDisplayTimer>=1.35){
+scaleDisplayValue=scaleDisplayTarget;
+scaleDisplayState=scaleDisplayTarget>currentPassenger.allowance?"overweight":"accepted";
+const color=scaleDisplayState==="overweight"?0xff3434:0x39ff86;
+scaleStatusLamp.material.color.setHex(color);
+scaleStatusLamp.material.emissive.setHex(color);
+}
+drawScaleDisplay();
+}
 function updateBooking(){
 document.getElementById("bName").textContent=currentPassenger.name;
 document.getElementById("bFlight").textContent=currentPassenger.flight;
@@ -422,31 +645,52 @@ document.getElementById("bBag").textContent=currentPassenger.weight+" kg / "+cur
 drawComputerScreen();
 }
 function resetInteractions(){
-if(passportScanTimer){clearTimeout(passportScanTimer);passportScanTimer=null;}
-passportScanPending=false;setScannerStatus("idle");
-passportAnimation=null;bagAnimation=null;beltBagAnimation=null;cardAnimation=null;departureAnimation=false;
-passportHandedOver=false;bagAccepted=false;bagOnBelt=false;beltBagPhase=0;
-printerPaper.visible=false;printerPaper.scale.set(1,1,1);
-printerLed.material.color.setHex(0x39df86);printerLed.material.emissive.setHex(0x137a42);
+if(passportScanTimer){
+clearTimeout(passportScanTimer);
+passportScanTimer=null;
+}
+passportScanPending=false;
+setScannerStatus("idle");
+passportAnimation=null;
+bagAnimation=null;
+beltBagAnimation=null;
+cardAnimation=null;
+departureAnimation=false;
+passportHandedOver=false;
+bagAccepted=false;
+bagOnBelt=false;
+beltBagPhase=0;
+setScaleDisplay("idle",0);
+printerPaper.visible=false;
+printerPaper.scale.set(1,1,1);
+printerLed.material.color.setHex(0x39df86);
+printerLed.material.emissive.setHex(0x137a42);
 if(passengerObject){
-const data=passengerObject.userData;data.passport.visible=false;data.boardingCard.visible=false;
+const data=passengerObject.userData;
+data.passport.visible=false;
+data.boardingCard.visible=false;
 if(data.suitcase){
 if(data.suitcase.parent!==passengerObject)passengerObject.add(data.suitcase);
-data.suitcase.position.copy(data.originalSuitcasePosition);data.suitcase.rotation.set(0,0,0);
+data.suitcase.position.copy(data.originalSuitcasePosition);
+data.suitcase.rotation.set(0,0,0);
 }
 }
 }
 function spawnPassenger(){
 if(passengerObject)scene.remove(passengerObject);
 currentPassenger=passengers[passengerIndex%passengers.length];
-passengerObject=createPassengerFromData(currentPassenger);passengerObject.position.set(0,0,-8);
-passportChecked=false;bagChecked=false;seatChosen=false;boardingIssued=false;
+passengerObject=createPassengerFromData(currentPassenger);
+passengerObject.position.set(0,0,-8);
+passportChecked=false;
+bagChecked=false;
+seatChosen=false;
+boardingIssued=false;
 resetInteractions();
 document.getElementById("booking").style.display="none";
-updateBooking();updateMessage("المسافر في طريقه إلى الكاونتر...");
+updateBooking();
+updateMessage("المسافر في طريقه إلى الكاونتر...");
 }
-/* CAMERA */
-let yaw=0,pitch=-.03,dragging=false,lastX=0,lastY=0;
+ let yaw=0,pitch=-.03,dragging=false,lastX=0,lastY=0;
 const look=document.getElementById("look");
 look.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId);});
 look.addEventListener("pointermove",e=>{
@@ -527,46 +771,46 @@ if(typeof window.checkPassport==="function")window.checkPassport();
 if(bagAnimation&&updateObjectAnimation(bagAnimation)){
 bagAnimation=null;data.arms[0].rotation.x=0;data.arms[0].rotation.z=0;
 if(bagAccepted&&data.suitcase){
-const bag=data.suitcase;bag.visible=true;
-beltBagPhase=1;beltBagAnimation=moveObject(bag,new THREE.Vector3(2,.72,-2.2),1.35);
-updateMessage("تم قبول الوزن. الحقيبة تنتقل إلى سير الأمتعة...");
+ const bag=data.suitcase;bag.visible=true;
+ beltBagPhase=1;beltBagAnimation=moveObject(bag,new THREE.Vector3(2,.72,-2.2),1.35);
+ updateMessage("تم قبول الوزن. الحقيبة تنتقل إلى سير الأمتعة...");
 }
 }
 if(beltBagAnimation&&updateObjectAnimation(beltBagAnimation)){
-if(beltBagPhase===1){
-beltBagPhase=2;
-beltBagAnimation=moveObject(beltBagAnimation.object,new THREE.Vector3(-2.7,.72,-2.2),4.2);
-bagOnBelt=true;updateMessage("الحقيبة تتحرك على السير باتجاه منطقة التحميل.");
-}else{
-beltBagAnimation=null;beltBagPhase=0;
-updateMessage("وصلت الحقيبة إلى نهاية سير الأمتعة.");
-}
+ if(beltBagPhase===1){
+  beltBagPhase=2;
+  beltBagAnimation=moveObject(beltBagAnimation.object,new THREE.Vector3(-2.7,.72,-2.2),4.2);
+  bagOnBelt=true;updateMessage("الحقيبة تتحرك على السير باتجاه منطقة التحميل.");
+ }else{
+  beltBagAnimation=null;beltBagPhase=0;
+  updateMessage("وصلت الحقيبة إلى نهاية سير الأمتعة.");
+ }
 }
 if(cardAnimation){
 cardAnimation.timer+=delta;
 if(cardAnimation.phase===0){
-printerPaper.visible=true;
-printerPaper.scale.x=Math.min(1,printerPaper.scale.x+delta*1.5);
-if(cardAnimation.timer>1.35){
-cardAnimation.phase=1;cardAnimation.timer=0;
-const card=cardAnimation.card;
-const output=new THREE.Vector3(0,.34,.52);printerGroup.localToWorld(output);
-card.position.copy(output);
-cardAnimation.object=moveObject(card,new THREE.Vector3(.55,1.42,1.35),1.05);
-updateMessage("الطابعة أخرجت بطاقة الصعود...");
-}
+ printerPaper.visible=true;
+ printerPaper.scale.x=Math.min(1,printerPaper.scale.x+delta*1.5);
+ if(cardAnimation.timer>1.35){
+  cardAnimation.phase=1;cardAnimation.timer=0;
+  const card=cardAnimation.card;
+  const output=new THREE.Vector3(0,.34,.52);printerGroup.localToWorld(output);
+  card.position.copy(output);
+  cardAnimation.object=moveObject(card,new THREE.Vector3(.55,1.42,1.35),1.05);
+  updateMessage("الطابعة أخرجت بطاقة الصعود...");
+ }
 }
 if(cardAnimation.phase===1&&updateObjectAnimation(cardAnimation.object)){
-cardAnimation.phase=2;cardAnimation.timer=0;
+ cardAnimation.phase=2;cardAnimation.timer=0;
 }
 if(cardAnimation.phase===2&&cardAnimation.timer>.65){
-cardAnimation=null;data.arms[1].rotation.x=0;data.arms[1].rotation.z=0;
-printerPaper.visible=false;printerLed.material.color.setHex(0x39df86);printerLed.material.emissive.setHex(0x137a42);
-updateMessage("تم تسليم بطاقة الصعود للمسافر.");
+ cardAnimation=null;data.arms[1].rotation.x=0;data.arms[1].rotation.z=0;
+ printerPaper.visible=false;printerLed.material.color.setHex(0x39df86);printerLed.material.emissive.setHex(0x137a42);
+ updateMessage("تم تسليم بطاقة الصعود للمسافر.");
 }
 }
 }
- /* PASSENGER MOVEMENT */
+/* PASSENGER MOVEMENT */
 function animatePassenger(delta){
 if(!passengerObject)return;
 if(passengerMoving){
@@ -595,6 +839,7 @@ const clock=new THREE.Clock();
 function animate(){
 requestAnimationFrame(animate);
 const delta=Math.min(clock.getDelta(),.05);
+updateScaleAnimation(delta);
 animatePassenger(delta);animateBackground(delta);updateInteractions(delta);updateDeparture(delta);
 for(const roller of beltRollers)roller.rotation.z+=delta*5;
 for(const stripe of beltStripes){stripe.position.x+=delta*1.35;if(stripe.position.x>3.5)stripe.position.x=-3.5;}
@@ -626,7 +871,7 @@ window.closeDialog=function(){document.getElementById("dialog").style.display="n
 /* CONVERSATION */
 let conversationStep=0;
 window.talk=function(){
-if(passengerMoving){toast("انتظر وصول المسافر.");return;}
+if(passengerMoving){toast("انتظر وصول المسافر إلى الكاونتر.");return;}
 if(!passengerObject)return;
 document.getElementById("booking").style.display="block";conversationStep=0;
 showDialog(currentPassenger.name,currentPassenger.greeting,"الرد على المسافر",replyPassenger);
@@ -676,6 +921,7 @@ if(!passportChecked){toast("يجب فحص جواز السفر أولاً.");retu
 if(passengerMoving||departureAnimation){toast("انتظر حتى يقف المسافر.");return;}
 if(!bagChecked){startBagAnimation();bagChecked=true;}
 const overweight=currentPassenger.weight>currentPassenger.allowance;
+setScaleDisplay("weighing",currentPassenger.weight);
 bagAccepted=!overweight;
 if(overweight){
 const extra=(currentPassenger.weight-currentPassenger.allowance).toFixed(1);
@@ -751,4 +997,5 @@ window.addEventListener("error",event=>console.error("Game error:",event.message
 window.addEventListener("unhandledrejection",event=>console.error("Game loading error:",event.reason));
 </script>
 </body>
-</html> 
+</html>
+ 
